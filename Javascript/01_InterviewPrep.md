@@ -1,13 +1,12 @@
 ## JavaScript Interview preparation roadmap
 
-
-
 <details>
   <summary> <b> Phase 1: JavaScript - Core foundation </b> </summary>
 
 <br/>
 
 <img width="155" height="52" alt="image" src="https://github.com/user-attachments/assets/6b8dd053-1b4c-4baa-a3b4-583aba8f4bef" />
+
 
 - Variables: `var`, `let`, `const`
 - Data types and type coercion
@@ -34,9 +33,9 @@
 
 <br/>
 
-<img width="220" height="82" alt="image" src="https://github.com/user-attachments/assets/ee3d4258-fcaa-4abb-8873-b7cd57c54089" />
+<img width="155" height="52" alt="image" src="https://github.com/user-attachments/assets/ee3d4258-fcaa-4abb-8873-b7cd57c54089" />
 
-Topics:
+
 - React fundamentals and JSX
 - Components and props
 - State and lifecycle
@@ -63,9 +62,9 @@ Topics:
 
 <br/>
 
-<img width="182" height="67" alt="image" src="https://github.com/user-attachments/assets/4c1c4e33-599a-46df-96db-a6263d641780" />
+<img width="155" height="52" alt="image" src="https://github.com/user-attachments/assets/4c1c4e33-599a-46df-96db-a6263d641780" />
 
-Topics:
+
 - Node.js architecture
 - V8 engine and libuv
 - Event-driven architecture
