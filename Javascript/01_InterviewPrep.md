@@ -100,6 +100,34 @@
 - Real-world scenario-based questions
 - Mock technical interviews
 
+---
+
 </details>
 <!----------Phase 4-------------------->
 
+
+<details>
+  <summary> <b> Full Stack Developer preparation </b> </summary>
+
+#### 1. JavaScript fundamentals
+   
+`Variables, data types, operators, conditions, loops, functions, arrays, objects, scope, closures, promises and event loop.`
+
+#### 2. ReactJS fundamentals
+   
+`JSX, components, props, state, hooks, events, forms, API integration, routing and performance.`
+
+#### 3. NodeJS and ExpressJS
+   
+`Node architecture, modules, asynchronous programming, middleware, REST APIs, authentication and error handling.`
+
+#### 4. Database and full-stack integration
+   
+`SQL/NoSQL fundamentals, CRUD operations, frontend-backend communication and authentication flows.`
+
+#### 5. Practical projects and mock interviews
+   
+`Build a full-stack application, solve coding problems and practice real interview scenarios.`
+
+
+</details>
