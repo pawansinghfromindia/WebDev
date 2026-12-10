@@ -8547,65 +8547,61 @@ Avoid inserting untrusted user input through `innerHTML`, because it can introdu
 
 <br/>
 
+We can dynamically change the style of an HTML element.
+
+```html
+<h1 id="heading"> Hello World </h1>
+```
+
+```js
+let heading = document.getElementById("heading");
+
+heading.style.color = "blue";
+heading.style.backgroundColor = "yellow";
+heading.style.fontSize = "30px";
+```
+We can also manage CSS classes:
+```js
+heading.classList.add("active");
+heading.classList.remove("active");
+heading.classList.toggle("active");
+heading.classList.contains("active");
+```
+
+**What is the difference between `className` and `classList`?**
+- `className` accesses or replaces the complete class attribute string.
+- `classList` provides methods to add, remove, toggle and check individual classes.
 
 ---
 
 </details>
 
 <details>
-  <summary> 5. <b> </b> </summary>
+  <summary> 5. <b> Creating and Removing HTML Elements </b> </summary>
 
 <br/>
 
+JavaScript can create HTML elements dynamically.
+```js
+let newParagraph = document.createElement("p");
 
----
+newParagraph.textContent = "This is a new paragraph.";
 
-</details>
+document.body.appendChild(newParagraph);
+```
 
-<details>
-  <summary> 6. <b> </b> </summary>
+To remove an element:
+```js
+let element = document.getElementById("heading");
 
-<br/>
+element.remove();
+```
 
-
----
-
-</details>
-
-<details>
-  <summary> 7. <b> </b> </summary>
-
-<br/>
-
-
----
-
-</details>
-
-<details>
-  <summary> 8. <b> </b> </summary>
-
-<br/>
-
-
----
-
-</details>
-
-<details>
-  <summary> 9. <b> </b> </summary>
-
-<br/>
-
-
----
-
-</details>
-
-<details>
-  <summary> 10. <b> </b> </summary>
-
-<br/>
+Other useful methods:
+- `append()` - adds nodes or text at the end.
+- `prepend()` - adds nodes or text at the beginning.
+- `appendChild()` - adds a node at the end.
+- `remove()` - removes an element.
 
 
 ---
@@ -8613,9 +8609,120 @@ Avoid inserting untrusted user input through `innerHTML`, because it can introdu
 </details>
 
 <details>
-  <summary> 1. <b> </b> </summary>
+  <summary> 6. <b> JavaScript Events </b> </summary>
 
 <br/>
+
+An event is an action that happens in the browser.
+
+Examples:
+- Mouse click
+- Keyboard press
+- Form submission
+- Input change
+- Page loading
+
+Using `addEventListener()`
+```html
+<button id="btn"> Click Me </button>
+```
+```js
+let button = document.getElementById("btn");
+
+button.addEventListener("click", function() {
+    console.log("Button clicked!");
+});
+```
+The function executes when the button is clicked.
+
+Common events
+| Event	     |   Description                     |
+|------------|-----------------------------------|
+| click	     | Mouse click                       |
+| dblclick	 | Double click                      |
+| mouseover	 | Mouse enters an element           |
+| mouseout	 | Mouse leaves an element           |
+| keydown	   | Key is pressed                    |
+| keyup	     | Key is released                   |
+| input	     | Input value changes               |
+| change	   | A value is committed/changed      |
+| submit	   | Form is submitted                 |
+| load	     | Resource or page finishes loading |
+
+
+#### Event Object
+
+```js
+button.addEventListener("click", function(event) {
+    console.log(event.target);
+    console.log(event.type);
+});
+```
+- `event.target` identifies the element where the event originated.
+- `event.type` identifies the event type.
+
+
+#### Event Bubbling
+
+When an event occurs on a child element, it normally propagates upward through its parent elements.
+
+<img width="442" height="132" alt="image" src="https://github.com/user-attachments/assets/dd55fd94-bf99-4255-9bbb-b4d7590f8fa6" />
+
+Example:
+```js
+document.getElementById("parent")
+    .addEventListener("click", () => {
+        console.log("Parent clicked");
+    });
+
+document.getElementById("child")
+    .addEventListener("click", () => {
+        console.log("Child clicked");
+    });
+```
+
+Clicking the child normally produces:
+```
+Child clicked
+Parent clicked
+```
+
+To stop propagation:
+```js
+event.stopPropagation();
+```
+
+---
+
+</details>
+
+<details>
+  <summary> 7. <b> Event Delegation </b> </summary>
+
+<br/>
+
+Event delegation means attaching one event listener to a parent element instead of attaching separate listeners to every child.
+
+```html
+<ul id="list">
+    <li> Apple </li>
+    <li> Banana </li>
+    <li> Mango </li>
+</ul>
+```
+```js
+document.getElementById("list")
+    .addEventListener("click", function(event) {
+
+        if (event.target.matches("li")) {
+            console.log(event.target.textContent);
+        }
+    });
+```
+This technique is particularly useful when elements are added dynamically.
+
+**Why use event delegation?** <br/>
+Because it reduces the number of event listeners and can handle dynamically added child elements.
 
 
 ---
@@ -8623,11 +8730,463 @@ Avoid inserting untrusted user input through `innerHTML`, because it can introdu
 </details>
 
 <details>
-  <summary> 2. <b> </b> </summary>
+  <summary> 8. <b> Preventing Default Browser Behavior </b> </summary>
 
 <br/>
+
+Some HTML elements have default browser behavior.
+
+For example:
+- Clicking a link navigates to another page.
+- Submitting a form may reload the page.
+
+Use `event.preventDefault()` to stop the default behavior.
+```js
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    console.log("Form submitted without page reload");
+});
+```
+
+Remember:
+- `preventDefault()` stops the default browser action.
+- `stopPropagation()` stops event propagation.
+
+---
+
+</details>
+
+<details>
+  <summary> 9. <b> What is JSON? </b> </summary>
+
+<br/>
+
+> JSON stands for **JavaScript Object Notation**.
+
+It is a lightweight text format used to exchange data between applications, especially between frontend and backend systems.
+
+Example:
+```json
+{
+    "name": "Rahul",
+    "age": 25,
+    "city": "Patna",
+    "skills": ["HTML", "CSS", "JavaScript"]
+}
+```
+JSON looks similar to a JavaScript object, but it is a text-based data format.
+
+
+#### `JSON.stringify()`
+
+Converts a JavaScript value into a JSON string.
+```js
+let student = {
+    name: "Rahul",
+    age: 25
+};
+
+let jsonData = JSON.stringify(student);
+
+console.log(jsonData);
+console.log(typeof jsonData);
+
+/* Output:
+{"name":"Rahul","age":25}
+string
+*/
+```
+
+#### `JSON.parse()`
+
+Converts a valid JSON string into a JavaScript value.
+```js
+let jsonData = '{"name":"Rahul","age":25}';
+
+let student = JSON.parse(jsonData);
+
+console.log(student.name);
+console.log(student.age);
+
+/* Output:
+Rahul
+25
+*/
+```
+
+#### Difference between JSON and JavaScript Objects
+
+| JavaScript Object	                | JavaScript JSON                  |
+|-----------------------------------|----------------------------------|
+| JavaScript data structure	        | Text-based data format           |
+| Keys can be unquoted identifiers	| Keys must use double quotes      |
+| Can contain functions	            | Cannot represent functions       |
+| Can contain undefined	            | No undefined value               |
+| Can contain Date objects	        | Dates are represented as strings |
+
+---
+
+</details>
+
+<details>
+  <summary> 10. <b> Browser Storage APIs </b> </summary>
+
+<br/>
+
+Browsers provide storage mechanisms to save information on the client side.
+
+Three important concepts:
+| Feature	                              | localStorage	  | sessionStorage	       | Cookies                       |
+|---------------------------------------|-----------------|------------------------|-------------------------------|
+| Lifetime	                            | Until cleared	  | Until tab session ends | Depends on expiry             |
+| Storage	                              | Browser origin	| Browser tab/session	   | Browser                       |
+| Sent automatically with HTTP requests	| No	            | No	                   | Yes, depending on domain/path |
+| Typical use	        | Persistent preferences	Temporary session data	           | Session/authentication data   |
+
+
+**localStorage**
+```js
+localStorage.setItem("username", "Rahul");
+
+let name = localStorage.getItem("username");
+
+console.log(name);
+
+localStorage.removeItem("username");
+
+// Clear all local storage for this origin
+localStorage.clear();
+```
+
+
+**sessionStorage**
+```js
+sessionStorage.setItem("course", "JavaScript");
+
+console.log(sessionStorage.getItem("course"));
+```
+
+**Important: Store Objects**
+
+Storage APIs store strings. Convert objects using JSON:
+```js
+let user = {
+    name: "Rahul",
+    age: 25
+};
+
+// Store
+localStorage.setItem("user", JSON.stringify(user));
+
+// Retrieve
+let savedUser = JSON.parse(localStorage.getItem("user"));
+
+console.log(savedUser.name);
+```
+
+**Security point**: <br/>
+Do not store sensitive authentication tokens in localStorage without understanding the XSS risks. <br/> 
+Cookies with appropriate `HttpOnly`, `Secure`, and `SameSite` settings are often preferred for session credentials.
+
+---
+
+</details>
+
+<details>
+  <summary> 11. <b> Questions and Answers </b> </summary>
+
+<br/>
+
+Q1. **What is the DOM**?  <br/>
+Ans: The DOM is a tree-like representation of an HTML document that allows JavaScript to access and modify webpage elements.
+
+Q2. **Difference between `innerHTML` and `textContent`?**  <br/>
+Ans: `innerHTML` parses HTML markup, whereas `textContent` treats content as plain text.
+
+Q3. **Difference between `querySelector()` and `querySelectorAll()`?**  <br/>
+Ans: `querySelector()` returns the first matching element. <br/>
+`querySelectorAll()` returns a static NodeList containing all matching elements.
+
+Q4. What is **event bubbling**?  <br/>
+Ans: Event bubbling is the propagation of an event from the target element upward through its ancestors.
+
+Q5. What is **event delegation**?  <br/>
+Ans: It is a technique where a parent element handles events originating from its child elements.
+
+Q6. **Difference between `JSON.stringify()` and `JSON.parse()`?**   <br/>
+Ans: `stringify()` converts JavaScript data into a JSON string. <br/>
+`parse()` converts JSON text into a JavaScript value.
+
+Q7. **Difference between localStorage and sessionStorage**?   <br/>
+Ans: localStorage persists until cleared, while sessionStorage is generally limited to the lifetime of a page session in a tab.
+
+---
+
+</details>
+
+<details>
+  <summary> 12. <b> Coding Practice </b> </summary>
+
+<br/>
+
+**Exercise 1 - DOM Selection**
+
+Given:
+```html
+<h1 id="heading"> Hello World </h1>
+```
+Write JavaScript to:
+1. Select the heading.
+2. Change its text to `"Welcome to JavaScript"`.
+3. Change its color to blue.
+
+```js
+let heading = document.getElementById("heading");
+
+heading.textContent = "Welcome to JavaScript";
+
+heading.style.color = "blue";
+```
+Here:
+1. `getElementById("heading")` selects the heading element.
+2. `textContent` changes its text.
+3. `style.color` changes its text color to blue.
+
+Result on webpage:
+
+<img width="337" height="57" alt="image" src="https://github.com/user-attachments/assets/79788691-7d4c-499a-b288-59c4c70b4d15" />
+
+
+**Exercise 2 - Events**
+
+Given:
+```html
+<button id="btn"> Click Me </button>
+```
+Write JavaScript to display `"Button clicked!"` in the console whenever the button is clicked.
+```js
+let button = document.getElementById("btn");
+
+button.addEventListener("click", function() {
+    console.log("Button clicked!");
+});
+```
+Output when the button is clicked:
+```
+Button clicked!
+```
+Here:
+- `getElementById()` selects the button.
+- `addEventListener()` attaches a click event.
+- The callback function executes whenever the button is clicked.
+
+**Exercise 3 - JSON**
+
+Convert this JavaScript object into a JSON string and then convert it back into a JavaScript object.
+```js
+let student = {
+    name: "Amit",
+    age: 22,
+    course: "Computer Science"
+};
+```
+Solution:
+```js
+// Convert JavaScript object into JSON string
+let jsonData = JSON.stringify(student);
+
+console.log(jsonData);
+console.log(typeof jsonData);
+
+// Convert JSON string back into JavaScript object
+let newStudent = JSON.parse(jsonData);
+
+console.log(newStudent.name);
+console.log(newStudent.age);
+console.log(newStudent.course);
+```
+```
+{"name":"Amit","age":22,"course":"Computer Science"}
+string
+Amit
+22
+Computer Science
+```
+Remember:
+- `JSON.stringify()` -> Object to JSON string.
+- `JSON.parse()` -> JSON string to JavaScript value.
+
+
+**Exercise 4 - localStorage**
+
+Write JavaScript to:
+1. Store username `"Rahul"` in localStorage.
+2. Retrieve the username.
+3. Print it in the console.
+
+```js
+// Store username
+localStorage.setItem("username", "Rahul");
+
+// Retrieve username
+let username = localStorage.getItem("username");
+
+// Print username
+console.log(username);
+```
+Output:
+```
+Rahul
+```
+Here:
+| Method	        | Purpose                          |
+|-----------------|----------------------------------|
+| `setItem()`	    | Stores data                      |
+| `getItem()`	    | Retrieves data                   |
+| `removeItem()`	| Removes a particular item        |
+| `clear()`	      | Removes all data for that origin |
+
+> Note: This code must run in a browser environment, not directly in Node.js.
+
+
+
+**Exercise 5 - Output-Based Question**
+
+What will be the output?
+```js
+let parent = document.createElement("div");
+let child = document.createElement("button");
+
+parent.appendChild(child);
+
+parent.addEventListener("click", () => {
+    console.log("Parent");
+});
+
+child.addEventListener("click", () => {
+    console.log("Child");
+});
+
+child.click();
+```
+Output:
+```
+Child
+Parent
+```
+Step-by-step explanation:
+1. A `div` element is created as the parent.
+2. A `button` element is created as the child.
+3. `appendChild() `places the button inside the div.
+4. A click listener is attached to the parent.
+5. Another click listener is attached to the child.
+6. `child.click()` triggers a click event on the button.
+7. The child's listener executes first.
+8. The event bubbles upward to the parent, so its listener executes next.
+
+
+**Event Bubbling**
+
+<img width="132" height="157" alt="image" src="https://github.com/user-attachments/assets/ca3968fb-2966-4d6f-879f-a05f8693c3b7" />
 
 
 ---
 
 </details>
+
+
+<details>
+  <summary> 13. <b> Quiz: Javascript DOM </b> </summary>
+
+<br/>
+
+
+Q1. What does **DOM stand for**?
+- [ ] A. Data Object Model
+- [x] B. **Document Object Model**
+- [ ] C. Document Oriented Model
+- [ ] D. Data Oriented Method
+
+> ***DOM stands for Document Object Model***.
+
+Q2. Which **method selects the first matching CSS selector**?
+- [ ] A. `querySelectorAll()`
+- [ ] B. `getElementsByClassName()`
+- [x] C. **`querySelector()`**
+- [ ] D. `getElementById()`
+
+> ***`querySelector()` returns the first matching element**.
+
+Q3. Which **property inserts and parses HTML markup**?
+- [ ] A. `textContent`
+- [x] B. **`innerHTML`**
+- [ ] C. `innerText`
+- [ ] D. `value`
+
+> ***`innerHTML` parses the assigned string as HTML***.
+
+Q4. Which **method adds an event listener**?
+- [ ] A. `attachEventOnly()`
+- [x] B. **`addEventListener()`**
+- [ ] C. `eventAdd()`
+- [ ] D. `onEvent()`
+
+> ***`addEventListener()` registers an event handler***.
+
+Q5. What is **event bubbling**?
+- [ ] A. Event moves from parent to child
+- [x] B. **Event moves from target to ancestors**
+- [ ] C. Event is deleted
+- [ ] D. Event is prevented
+
+> ***Bubbling propagates from the event target upward through ancestors***.
+
+Q6. Which **method prevents default browser behavior**?
+- [ ] A. `stopPropagation()`
+- [x] B. **`preventDefault()`**
+- [ ] C. `stopEvent()`
+- [ ] D. `cancelBubble()`
+
+> **`preventDefault()` cancels the default action**.
+
+Q7. What does **`JSON.stringify()` do**?
+- [ ] A. Converts JSON string into object
+- [x] B. **Converts JavaScript value into JSON string**
+- [ ] C. Deletes an object
+- [ ] D. Creates an HTML element
+
+> ***`JSON.stringify()` serializes a JavaScript value into JSON text***.
+
+Q8. Which **storage persists until explicitly cleared or otherwise removed**?
+- [ ] A. sessionStorage
+- [x] B. **localStorage**
+- [ ] C. Temporary storage
+- [ ] D. DOM storage only
+
+> ***localStorage persists across browser sessions until cleared or removed***.
+
+Q9. What does **`querySelectorAll()` return**?
+- [ ] A. A single element
+- [ ] B. An array
+- [x] C. **A static NodeList**
+- [ ] D. A string
+
+> `querySelectorAll()` returns a static NodeList.
+
+Q10. What is event delegation?
+- [ ] A. Adding listeners to every child
+- [x] B. **Using a parent listener to handle child events**
+- [ ] C. Removing all event listeners
+- [ ] D. Stopping event bubbling
+
+> ***A parent listener can handle bubbled events from matching descendants***.
+
+---
+
+</details>
+
+---
+
+
+
