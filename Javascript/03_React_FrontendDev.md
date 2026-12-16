@@ -1,7 +1,7 @@
 
 ## React - Frontend Development
 
-<img width="250" height="80" alt="image" src="https://github.com/user-attachments/assets/aff8686e-5212-41c5-b2f8-8e74c4ceabe8" />
+<img width="230" height="70" alt="image" src="https://github.com/user-attachments/assets/aff8686e-5212-41c5-b2f8-8e74c4ceabe8" />
 
 
 ### 1. Introduction to React and How It Works
@@ -12845,38 +12845,553 @@ Ans: Client-side navigation updates the displayed React UI without a full docume
 
 <br/>
 
+We'll create a React project with Vite.
+
+Before starting: Install React Router if you haven't already:
+```bash
+npm install react-router
+```
+
 #### Exercise 1 - Basic Routing
 
 Create Home, About and Contact components. <br/>
 Configure routes for `/`, `/about` and `/contact`.
 
+**Step 1: Create three components** <br/>
+
+`src/pages/Home.jsx`
+```js
+function Home() {
+  return <h1>Welcome to Home Page</h1>;
+}
+
+export default Home;
+```
+
+`src/pages/About.jsx`
+```js
+function About() {
+  return <h1>Welcome to About Page</h1>;
+}
+
+export default About;
+```
+
+`src/pages/Contact.jsx`
+```js
+function Contact() {
+  return <h1>Welcome to Contact Page</h1>;
+}
+
+export default Contact;
+```
+
+**Step 2: Configure `App.jsx`**
+
+```js
+import {
+  BrowserRouter,
+  Routes,
+  Route
+} from "react-router";
+
+import Home from "./pages/Home";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+
+        <Route
+          path="/about"
+          element={<About />}
+        />
+
+        <Route
+          path="/contact"
+          element={<Contact />}
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+```
+
+**Expected result**:
+| URL	                     | Display                 |
+|--------------------------|-------------------------|
+| `localhost:5173/`	       | Welcome to Home Page    |
+| `localhost:5173/about`	 | Welcome to About Page   |
+| `localhost:5173/contact` | Welcome to Contact Page |
+ 
+**React Router checks the browser URL and renders the component matching the route.**
+
+---
 
 #### Exercise 2 - Navigation Menu
 
 Create a Navbar using Link or NavLink. Add Home, Students and About links. <br/>
 Highlight the active route.
 
+Solution:
+
+`src/components/Navbar.jsx`
+```js
+import { NavLink } from "react-router";
+
+function Navbar() {
+  return (
+    <nav>
+      <NavLink to="/">Home</NavLink>
+
+      {" | "}
+
+      <NavLink to="/students">Students</NavLink>
+
+      {" | "}
+
+      <NavLink to="/about">About</NavLink>
+    </nav>
+  );
+}
+
+export default Navbar;
+```
+
+**Add CSS** <br/>
+`src/App.css`
+```css
+nav {
+  display: flex;
+  gap: 20px;
+}
+
+nav a {
+  text-decoration: none;
+  color: black;
+}
+
+nav a.active {
+  color: blue;
+  font-weight: bold;
+}
+```
+
+**Create the pages**
+```js
+// Students.jsx
+function Students() {
+  return <h1>Students Page</h1>;
+}
+
+export default Students;
+```
+
+`Update App.jsx`
+```js
+import {
+  BrowserRouter,
+  Routes,
+  Route
+} from "react-router";
+
+import Navbar from "./components/Navbar";
+
+import Home from "./pages/Home";
+import Students from "./pages/Students";
+import About from "./pages/About";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Navbar />
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+
+        <Route
+          path="/students"
+          element={<Students />}
+        />
+
+        <Route
+          path="/about"
+          element={<About />}
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+```
+
+**Expected result**:
+
+<img width="761" height="125" alt="image" src="https://github.com/user-attachments/assets/05908d85-f376-4dcf-8a3b-787fe8368dea" />
+
+> Imp: `NavLink` automatically applies the `active` class to the matching route by default.
+---
 
 #### Exercise 3 - Dynamic Routing
 
 Create `/students/:id`. Use useParams to display the student ID from the URL.
 
+Solution
+
+`StudentDetails.jsx`
+```js
+import { useParams } from "react-router";
+
+function StudentDetails() {
+  const { id } = useParams();
+
+  return (
+    <div>
+      <h1>Student Details</h1>
+      <h2>Student ID: {id}</h2>
+    </div>
+  );
+}
+
+export default StudentDetails;
+```
+
+**Configure the route**
+```js
+import StudentDetails from "./pages/StudentDetails";
+
+<Route
+  path="/students/:id"
+  element={<StudentDetails />}
+/>
+```
+
+**Test in browser** <br/>
+Try these URLs:
+```text
+http://localhost:5173/students/101
+http://localhost:5173/students/102
+http://localhost:5173/students/103
+```
+
+Expected output for `/students/101`:
+```text
+Student Details
+Student ID: 101
+```
+Here:
+1. The browser opens `/students/101`.
+2. React Router matches `/students/:id`.
+3. `useParams()` reads the dynamic parameter.
+4. The value `101` is stored in `id`.
+5. React displays the `student ID`.
+
+> **URL parameters are strings. If we need a number, convert it using `Number(id)`**.
+
+---
 
 #### Exercise 4 - Programmatic Navigation
 
 Create a Login component. <br/>
-When the user clicks Login, navigate to `/dashboard` using useNavigate.
+When the user clicks Login, navigate to `/dashboard` using `useNavigate`.
 
+Solution
+
+`Login.jsx`
+```js
+import { useNavigate } from "react-router";
+
+function Login() {
+  const navigate = useNavigate();
+
+  function handleLogin() {
+    // Example login action
+    navigate("/dashboard");
+  }
+
+  return (
+    <div>
+      <h1>Login Page</h1>
+
+      <button onClick={handleLogin}>
+        Login
+      </button>
+    </div>
+  );
+}
+
+export default Login;
+```
+
+Create `Dashboard.jsx`
+```js
+function Dashboard() {
+  return <h1>Welcome to Dashboard!</h1>;
+}
+
+export default Dashboard;
+```
+
+**Configure routes**
+```js
+<Route
+  path="/login"
+  element={<Login />}
+/>
+
+<Route
+  path="/dashboard"
+  element={<Dashboard />}
+/>
+```
+
+**Expected behavior**:
+
+<img width="600" height="200" alt="image" src="https://github.com/user-attachments/assets/1d04a804-52c7-477d-b5cf-b5fc9a7f4573" />
+
+Here:
+- `useNavigate()` returns a navigation function.
+- `navigate("/dashboard")` changes the current route.
+- The dashboard component is rendered without a full page reload.
+
+Real-world Note: This example demonstrates navigation only. A real login must verify credentials and authentication with a backend before allowing access.
+
+---
 
 #### Exercise 5 - Nested Routing
 
 Create a Dashboard layout with Profile and Settings child routes. <br/>
 Display the child page using Outlet.
 
+**Step 1: Create `DashboardLayout.jsx`**
+
+```js
+import {
+  Link,
+  Outlet
+} from "react-router";
+
+function DashboardLayout() {
+  return (
+    <div>
+      <h1>Dashboard</h1>
+
+      <nav>
+        <Link to="/dashboard/profile">
+          Profile
+        </Link>
+
+        {" | "}
+
+        <Link to="/dashboard/settings">
+          Settings
+        </Link>
+      </nav>
+
+      <hr />
+
+      <Outlet />
+    </div>
+  );
+}
+
+export default DashboardLayout;
+```
+
+**Step 2: Create `Profile.jsx`**
+
+```js
+function Profile() {
+  return <h2>My Profile Page</h2>;
+}
+
+export default Profile;
+```
+
+**Step 3: Create `Settings.jsx`**
+
+```js
+function Settings() {
+  return <h2>My Settings Page</h2>;
+}
+
+export default Settings;
+```
+
+**Step 4: Configure nested routes in `App.jsx`**
+
+```js
+import {
+  BrowserRouter,
+  Routes,
+  Route
+} from "react-router";
+
+import DashboardLayout from "./pages/DashboardLayout";
+import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route
+          path="/dashboard"
+          element={<DashboardLayout />}
+        >
+          <Route
+            path="profile"
+            element={<Profile />}
+          />
+
+          <Route
+            path="settings"
+            element={<Settings />}
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+```
+
+**Expected behavior**:
+
+| URL	                  | Output inside Outlet |
+|-----------------------|----------------------|
+| `/dashboard/profile`	| My Profile Page      |
+| `/dashboard/settings`	| My Settings Page     |
+
+Let's understand the structure:
+
+<img width="765" height="200" alt="image" src="https://github.com/user-attachments/assets/0b664e44-d5c9-43ea-a8f3-c315aaedf9a5" />
+
+The parent layout remains visible while the matching child page changes.
+
+---
 
 #### Exercise 6 - Protected Route
 
 Create a ProtectedRoute component. Redirect unauthenticated users to `/login` and allow authenticated users to see Dashboard.
+
+**Step 1: Create `ProtectedRoute.jsx`**
+
+```js
+import { Navigate } from "react-router";
+
+function ProtectedRoute({ isLoggedIn, children }) {
+  if (!isLoggedIn) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+export default ProtectedRoute;
+```
+
+**Step 2: Create `Login.jsx`**
+
+```js
+function Login() {
+  return <h1>Please Login First</h1>;
+}
+
+export default Login;
+```
+
+**Step 3: Create `Dashboard.jsx`**
+
+```js
+function Dashboard() {
+  return <h1>Welcome to Dashboard!</h1>;
+}
+
+export default Dashboard;
+```
+
+**Step 4: Configure `App.jsx`**
+
+```js
+import {
+  BrowserRouter,
+  Routes,
+  Route
+} from "react-router";
+
+import ProtectedRoute from "./ProtectedRoute";
+import Login from "./Login";
+import Dashboard from "./Dashboard";
+
+function App() {
+  // Example authentication state
+  const isLoggedIn = false;
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute isLoggedIn={isLoggedIn}>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+```
+
+Let's understand the output
+
+Case 1: `isLoggedIn = false`
+```text
+User visits /dashboard
+        |
+        v
+ProtectedRoute checks authentication
+        |
+        v
+isLoggedIn is false
+        |
+        v
+Redirect to /login
+```
+
+Case 2: `isLoggedIn = true`
+```text
+User visits /dashboard
+        |
+        v
+ProtectedRoute checks authentication
+        |
+        v
+isLoggedIn is true
+        |
+        v
+Dashboard is displayed
+```
+
+Imp Concept: `Navigate` performs declarative navigation. The `replace` prop replaces the current history entry so the user does not simply go back to the protected page using the browser Back button.
+
+For real applications, authentication state should come from a reliable authentication flow, and backend APIs must independently verify permissions.
 
 ---
 </details>
@@ -12928,6 +13443,21 @@ Q5. **What does `useNavigate` do?**
 > ***`useNavigate` returns a function that lets you change routes from code.***
 
 
+#### Quick Recap - React Router
+
+| Concept	      | Purpose                      |
+|---------------|------------------------------|
+| BrowserRouter	| Enables browser routing      |
+| Routes	      | Groups route definitions     |
+| Route	        | Maps URL to component        |
+| Link	        | Navigates between pages      |
+| NavLink	      | Navigation with active state |
+| useNavigate	  | Programmatic navigation      |
+| useParams	    | Reads URL parameters         |
+| Outlet	      | Displays nested child routes |
+| Navigate	    | Redirects to another route   |
+
+
 </details>
 <!-------------------------------->
 
@@ -12936,9 +13466,2434 @@ Q5. **What does `useNavigate` do?**
 ### 15. API Integration in React using Fetch and Axios.
 
 <details>
-  <summary> 1. <b>  </b> </summary>
+  <summary> Contents </summary>
+
+So far, we've learned how to build React components, manage state, handle forms, and navigate between pages.
+
+Now we'll learn how to connect React with a backend server and retrieve real data.
+
+</details>
+
+
+
+<details>
+  <summary> 1. <b> What is API Integration? </b> </summary>
 
 <br/>
+
+> API stands for **Application Programming Interface**. <br/>
+> An API **allows two applications to communicate with each other**.
+
+For example, imagine we're building a Student Management System. <br/>
+Our React frontend needs student information, but the information is stored in a backend database.
+
+The communication flow looks like this:
+
+<img width="452" height="426" alt="image" src="https://github.com/user-attachments/assets/4f3f7d6c-ed2d-4e79-90de-49478dc4ed23" />
+
+
+**Example API response**
+
+A backend API might return:
+```json
+{
+  "id": 101,
+  "name": "Rahul",
+  "course": "Computer Science",
+  "age": 22
+}
+```
+React receives this JSON data and displays it on the screen.
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 2. <b> What is an HTTP Request? </b> </summary>
+
+<br/>
+
+> **HTTP is a communication protocol used between clients and servers.**
+
+In API integration, we commonly use these HTTP methods:
+| Method	 | Purpose	             | Example            |
+|----------|-----------------------|--------------------|
+| `GET`	   | Retrieve data	       | Get all students   |
+| `POST`	 | Create data	         | Add a student      |
+| `PUT`	   | Replace/update data   | Update student     |
+| `PATCH`	 | Partially update data | Change student age |
+| `DELETE` | Delete data	         | Remove student     |
+
+> **`GET` retrieves information, `POST` creates resources, `PUT` generally replaces a resource, `PATCH` partially updates it, and `DELETE` removes it.**
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 3. <b> What is Fetch API? </b> </summary>
+
+<br/>
+
+> **The Fetch API is a built-in JavaScript feature used to make HTTP requests.**
+
+It **returns a Promise**.
+
+Basic syntax
+```js
+fetch("https://api.example.com/students")
+  .then(response => response.json())
+  .then(data => {
+    console.log(data);
+  })
+  .catch(error => {
+    console.log(error);
+  });
+```
+Let's understand each step:
+1. `fetch()` sends the HTTP request.
+2. `response` contains the server response.
+3. `response.json()` reads and parses the response body as JSON.
+4. `data` contains the parsed data.
+5. `catch()` handles network-level errors and other rejected promises in the chain.
+
+> Imp: Fetch does not automatically reject its Promise for HTTP errors such as 404 or 500. You should check `response.ok`.
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 4. <b> Using Fetch API in React with <code>useEffect</code> </b> </summary>
+
+<br/>
+
+Let's create a application that fetches student-like user data from an API.
+
+We'll use this public testing API: <br/>
+`https://jsonplaceholder.typicode.com/users`
+
+**Complete example**
+
+``App.jsx``
+```js
+import { useState, useEffect } from "react";
+
+function App() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const response = await fetch(
+          "https://jsonplaceholder.typicode.com/users"
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch users");
+        }
+
+        const data = await response.json();
+
+        setUsers(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchUsers();
+  }, []);
+
+  if (loading) {
+    return <h2>Loading users...</h2>;
+  }
+
+  if (error) {
+    return <h2>Error: {error}</h2>;
+  }
+
+  return (
+    <div>
+      <h1>User List</h1>
+
+      {users.map(user => (
+        <div key={user.id}>
+          <h3>{user.name}</h3>
+          <p>{user.email}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
+```
+Let's understand the code step by step
+
+**Step 1: Create state variables**
+```js
+const [users, setUsers] = useState([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+```
+We need three state variables:
+- `users`: Stores API data.
+- `loading`: Indicates whether data is being fetched.
+- `error`: Stores an error message if something goes wrong.
+
+**Step 2: Call API inside `useEffect`**
+```js
+useEffect(() => {
+  fetchUsers();
+}, []);
+```
+
+**Why use `useEffect`?** <br/>
+Bcuz fetching data is a side effect. The empty dependency array means the effect runs after the initial mount (with an additional development setup/cleanup cycle possible in StrictMode).
+
+**Step 3: Parse API response**
+```js
+const response = await fetch(url);
+const data = await response.json();
+
+setUsers(data);
+```
+Here, the API response is converted into JavaScript data and saved in React state.
+
+**Step 4: Handle loading and errors**
+```js
+if (loading) {
+  return <h2>Loading users...</h2>;
+}
+
+if (error) {
+  return <h2>Error: {error}</h2>;
+}
+```
+This ensures the user sees a meaningful message instead of a blank screen.
+
+**Step 5: Display data using `map()`**
+```js
+users.map(user => (
+  <div key={user.id}>
+    <h3>{user.name}</h3>
+    <p>{user.email}</p>
+  </div>
+))
+```
+We use `map()` to convert every user object into JSX.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 5. <b> What is Axios? </b> </summary>
+
+<br/>
+
+> Axios is a popular third-party JavaScript library used to make HTTP requests.
+
+It simplifies API communication and provides features such as automatic JSON response transformation and request/response interceptors.
+
+**Install Axios** <br/>
+Open your VS Code terminal:
+```bash
+npm install axios
+```
+
+**Basic Axios GET request**
+```js
+import axios from "axios";
+
+async function getUsers() {
+  try {
+    const response = await axios.get(
+      "https://jsonplaceholder.typicode.com/users"
+    );
+
+    console.log(response.data);
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+```
+
+Notice this difference:
+
+Fetch:
+```js
+const response = await fetch(url);
+const data = await response.json();
+```
+
+Axios:
+```js
+const response = await axios.get(url);
+const data = response.data;
+```
+
+Axios exposes the parsed response body through `response.data`.
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 6. <b> Fetch vs Axios </b> </summary>
+
+<br/>
+
+| Feature	             | Fetch	             | Axios                                |
+|----------------------|---------------------|--------------------------------------|
+| Installation	       | Built-in	           | Install required                     |
+| JSON handling	       | Call `.json()`	     | Automatic response transformation    |
+| HTTP errors	         | Check `response.ok` | Rejects non-2xx responses by default |
+| Interceptors	       | Not built in	       | Supported                            |
+| Request timeout	     | AbortSignal	       | Timeout configuration                |
+| Request cancellation | AbortController	   | AbortSignal supported                |
+
+Que: **Which is better, Fetch or Axios?** <br/>
+Ans: There is no universal winner. Fetch is built into JavaScript and works well for many applications. <br/> 
+Axios provides convenient features such as interceptors and automatic error handling for non-2xx responses.
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 7. <b> Making POST Requests in React </b> </summary>
+
+<br/>
+
+Suppose we want to add a new student to our backend.
+
+A POST request sends data to the server.
+
+**Using Fetch**
+```js
+async function addStudent() {
+  try {
+    const response = await fetch(
+      "https://jsonplaceholder.typicode.com/users",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          name: "Rahul",
+          email: "rahul@example.com"
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to add student");
+    }
+
+    const data = await response.json();
+
+    console.log(data);
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+```
+Let's understand important properties
+- `method`: Defines the HTTP method.
+- `headers`: Specifies the content type.
+- `body`: Contains the request data.
+- `JSON.stringify()`: Converts a JavaScript object into a JSON string.
+
+
+**Using Axios**
+```js
+import axios from "axios";
+
+async function addStudent() {
+  try {
+    const response = await axios.post(
+      "https://jsonplaceholder.typicode.com/users",
+      {
+        name: "Rahul",
+        email: "rahul@example.com"
+      }
+    );
+
+    console.log(response.data);
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+```
+Axios automatically serializes a plain JavaScript object into JSON for this request.
+
+Note: **JSONPlaceholder is a testing API. Its POST requests simulate creation and do not permanently save data.**
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 8. <b> PUT, PATCH and DELETE Requests </b> </summary>
+
+<br/>
+
+These methods are used when working with existing records.
+
+**PUT - Update a complete resource**
+```js
+await axios.put(
+  "https://jsonplaceholder.typicode.com/users/1",
+  {
+    name: "Rahul Kumar",
+    email: "rahul@example.com"
+  }
+);
+```
+
+**PATCH - Update selected fields**
+```js
+await axios.patch(
+  "https://jsonplaceholder.typicode.com/users/1",
+  {
+    name: "Rahul Singh"
+  }
+);
+```
+
+**DELETE - Remove a resource**
+```js
+await axios.delete(
+  "https://jsonplaceholder.typicode.com/users/1"
+);
+```
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 9. <b> Imp Concept - Loading, Error and Data States </b> </summary>
+
+<br/>
+
+In real-world applications, API integration usually needs three states:
+
+**1. `Loading`**: Request is in progress <br/>
+Example: Display "Loading users..." while waiting for the API.
+
+**2. `Success`**: Data received successfully <br/>
+Example: Display the list of users.
+
+**3. `Error`**: Request failed <br/>
+Example: Display "Unable to load users. Please try again."
+
+<img width="652" height="271" alt="image" src="https://github.com/user-attachments/assets/f93ee755-7256-45c8-b354-7d7d68e4f890" />
+
+
+Que: **Why do we use `useEffect` for API calls?** <br/>
+Ans: We use `useEffect` bcuz API requests are side effects. It lets us perform the request after rendering and control when it runs through the dependency array.
+
+Que: **Why do we use `useState` for API data?**  <br/>
+Ans: We use `useState` bcuz when API data changes, React needs to re-render the component to display the updated information.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 10. <b> Questions and Answers </b> </summary>
+
+<br/>
+
+Que1. **What is API integration in React?** <br/>
+Ans: API integration is **the process of connecting a React frontend with a backend service to send and receive data using HTTP requests**.
+
+Que2. **What is the Fetch API?** <br/>
+Ans: Fetch is a ***built-in JavaScript API that makes HTTP requests and returns a Promise***.
+
+Que3. **What is Axios?** <br/>
+Ans: Axios is ***a third-party HTTP client library that simplifies API requests and provides features such as interceptors and automatic response transformation***.
+
+Que4. **Why do we use `response.json()` in Fetch?** <br/>
+Ans: It reads the response body and parses JSON into a JavaScript value. It returns a Promise.
+
+Que5. **What is the difference between POST and PUT?** <br/>
+Ans: POST commonly creates a resource. PUT generally replaces an existing resource.
+
+Que6. **Why do we use `JSON.stringify()`?** <br/>
+Ans: It converts a JavaScript value into a JSON string, which is commonly sent as an HTTP request body.
+
+Que7. **What is CORS?** <br/>
+Ans: ***CORS stands for `Cross-Origin Resource Sharing`***. It is a browser security mechanism that controls whether a webpage can access resources from another origin.
+
+Que8. **What is an API interceptor in Axios?** <br/>
+Ans: An interceptor allows us to run logic before a request is sent or after a response is received. It is commonly used for authentication headers and centralized error handling.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 11. <b> Coding Practice </b> </summary>
+
+<br/>
+
+We'll use **React + Fetch + Axios + `useState` + `useEffect`**.
+
+Before starting, install Axios:
+```bash
+npm install axios
+```
+Our testing API: `https://jsonplaceholder.typicode.com/users`
+
+#### Exercise 1 - Fetch API
+
+Fetch users from `https://jsonplaceholder.typicode.com/users` and display their name and email using `map()`.
+
+Solution
+
+`App.jsx`
+```js
+import { useState, useEffect } from "react";
+
+function App() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const response = await fetch(
+          "https://jsonplaceholder.typicode.com/users"
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch users");
+        }
+
+        const data = await response.json();
+
+        setUsers(data);
+      } catch (error) {
+        console.log(error.message);
+      }
+    }
+
+    fetchUsers();
+  }, []);
+
+  return (
+    <div>
+      <h1>User List</h1>
+
+      {users.map((user) => (
+        <div key={user.id}>
+          <h3>{user.name}</h3>
+          <p>{user.email}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
+```
+Here:
+
+1. Create state
+```js
+const [users, setUsers] = useState([]);
+```
+Initially, users is an empty array.
+
+2. Fetch API data
+```js
+const response = await fetch(url);
+const data = await response.json();
+```
+First, we send the request. Then we convert the response into JavaScript data.
+
+3. Update state
+```js
+setUsers(data);
+```
+React receives the updated state and renders the user list.
+
+4. Display users
+```js
+users.map((user) => (
+  <h3 key={user.id}>{user.name}</h3>
+))
+```
+The `map()` method creates one JSX element for every user.
+
+Expected Ouput:
+
+<img width="667" height="267" alt="image" src="https://github.com/user-attachments/assets/6e88e99d-1013-4b93-ba34-84b9ff7864c7" />
+
+
+---
+#### Exercise 2 - Loading and Error Handling
+
+Create a component that displays Loading..., shows API data on success, and displays an error message if the request fails.
+
+Solution
+
+`App.jsx`
+```js
+import { useState, useEffect } from "react";
+
+function App() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const response = await fetch(
+          "https://jsonplaceholder.typicode.com/users"
+        );
+
+        if (!response.ok) {
+          throw new Error("Something went wrong!");
+        }
+
+        const data = await response.json();
+
+        setUsers(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchUsers();
+  }, []);
+
+  if (loading) {
+    return <h2>Loading...</h2>;
+  }
+
+  if (error) {
+    return <h2>Error: {error}</h2>;
+  }
+
+  return (
+    <div>
+      <h1>Users</h1>
+
+      {users.map((user) => (
+        <p key={user.id}>{user.name}</p>
+      ))}
+    </div>
+  );
+}
+
+export default App;
+```
+Let's understand the three states
+| State	   | Meaning	               | UI            |
+|----------|-------------------------|---------------|
+| loading	 | API request in progress | Loading...    |
+| error	   | Request failed	         | Error message |
+| users	   | Data received	         | User list     |
+
+**Why use finally?** </br>
+```js
+finally {
+  setLoading(false);
+}
+```
+The `finally` block executes whether the request succeeds or fails. <br/>
+This ensures the loading indicator stops in either case.
+
+**What is the difference between `catch()` and `finally()`?**
+- `catch()` handles a rejected Promise or thrown error.
+- `finally()` runs after success or failure, typically for cleanup.
+
+---
+#### Exercise 3 - Axios GET Request
+
+Install Axios, fetch users from JSONPlaceholder, and display their names, emails and phone numbers.
+
+Solution:
+
+```js
+import { useState, useEffect } from "react";
+import axios from "axios";
+
+function App() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const response = await axios.get(
+          "https://jsonplaceholder.typicode.com/users"
+        );
+
+        setUsers(response.data);
+      } catch (error) {
+        console.log(error.message);
+      }
+    }
+
+    fetchUsers();
+  }, []);
+
+  return (
+    <div>
+      <h1>User Details</h1>
+
+      {users.map((user) => (
+        <div key={user.id}>
+          <h3>{user.name}</h3>
+
+          <p>Email: {user.email}</p>
+
+          <p>Phone: {user.phone}</p>
+
+          <hr />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
+```
+Important difference
+
+With Fetch:
+```js
+const response = await fetch(url);
+const data = await response.json();
+setUsers(data);
+```
+
+With Axios:
+```js
+const response = await axios.get(url);
+setUsers(response.data);
+```
+
+Axios automatically transforms JSON response data, so you don't need to call `.json()`.
+
+**Expected result**
+
+<img width="713" height="263" alt="image" src="https://github.com/user-attachments/assets/079911b1-96f8-4d63-bd55-afc335fb5445" />
+
+
+---
+#### Exercise 4 - POST Request
+
+Create a form with name and email inputs.  <br/>
+Submit the data to JSONPlaceholder using Axios POST and display the returned response.
+
+Solution:
+
+`App.jsx`
+```js
+import { useState } from "react";
+import axios from "axios";
+
+function App() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    try {
+      const response = await axios.post(
+        "https://jsonplaceholder.typicode.com/users",
+        {
+          name: name,
+          email: email
+        }
+      );
+
+      setMessage(
+        `Student added! ID: ${response.data.id}`
+      );
+
+      console.log(response.data);
+
+    } catch (error) {
+      setMessage("Failed to add student");
+    }
+  }
+
+  return (
+    <div>
+      <h1>Add Student</h1>
+
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          placeholder="Enter name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
+
+        <br /><br />
+
+        <input
+          type="email"
+          placeholder="Enter email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+
+        <br /><br />
+
+        <button type="submit">
+          Add Student
+        </button>
+      </form>
+
+      <h3>{message}</h3>
+    </div>
+  );
+}
+
+export default App;
+```
+Here:
+1. Controlled inputs
+```js
+value={name}
+onChange={(e) => setName(e.target.value)}
+```
+This prevents the browser's default form submission behavior.
+
+3. Send POST request
+```js
+await axios.post(url, {
+  name: name,
+  email: email
+});
+```
+The form data is sent to the backend API.
+
+4. Read response
+```js
+response.data.id
+```
+
+JSONPlaceholder returns a simulated newly created user with an ID.
+
+**Example output**
+
+<img width="616" height="201" alt="image" src="https://github.com/user-attachments/assets/67985dbf-9562-426b-8655-ae65ae81f8fd" />
+
+> Note: JSONPlaceholder simulates creation; it does not permanently store the new student.
+
+
+---
+#### Exercise 5 - DELETE Request
+
+Fetch users and display a Delete button beside each user.   <br/>
+When clicked, send an Axios DELETE request for that user's ID and remove that user from the displayed list after success.
+
+CRUD means:
+- Create
+- Read
+- Update
+- Delete
+
+Solution:
+```js
+import { useState, useEffect } from "react";
+import axios from "axios";
+
+function App() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const response = await axios.get(
+          "https://jsonplaceholder.typicode.com/users"
+        );
+
+        setUsers(response.data);
+      } catch (error) {
+        console.log(error.message);
+      }
+    }
+
+    fetchUsers();
+  }, []);
+
+  async function deleteUser(id) {
+    try {
+      await axios.delete(
+        `https://jsonplaceholder.typicode.com/users/${id}`
+      );
+
+      setUsers((previousUsers) =>
+        previousUsers.filter(
+          (user) => user.id !== id
+        )
+      );
+
+    } catch (error) {
+      console.log("Delete failed:", error.message);
+    }
+  }
+
+  return (
+    <div>
+      <h1>User Management</h1>
+
+      {users.map((user) => (
+        <div key={user.id}>
+          <span>{user.name}</span>
+
+          {" "}
+
+          <button onClick={() => deleteUser(user.id)}>
+            Delete
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
+```
+Let's understand the important logic
+```js
+setUsers((previousUsers) =>
+  previousUsers.filter(
+    (user) => user.id !== id
+  )
+);
+```
+Let's understand it with an example.
+
+Initially:
+```js
+[
+  { id: 1, name: "Rahul" },
+  { id: 2, name: "Amit" },
+  { id: 3, name: "Priya" }
+]
+```
+Suppose we delete user ID 2.
+
+The filter condition is:
+```js
+user.id !== 2
+```
+
+It keeps all users except ID 2.
+
+Result:
+```js
+[
+  { id: 1, name: "Rahul" },
+  { id: 3, name: "Priya" }
+]
+```
+**Why use a functional state update?**
+```js
+setUsers((previousUsers) => ...)
+```
+
+It uses the latest state value, which is particularly useful when the next state depends on the previous state.
+
+Imp: We update the UI only after the DELETE request succeeds. JSONPlaceholder simulates deletion, so the original server data isn't permanently changed.
+
+
+---
+#### Exercise 6 - Search and Filter API Data
+
+Fetch users and add a search input.  <br/>
+Filter the users by name as the user types.  <br/>
+Use `useState` and `filter()`.  
+
+Solution:
+```js
+import { useState, useEffect } from "react";
+import axios from "axios";
+
+function App() {
+  const [users, setUsers] = useState([]);
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const response = await axios.get(
+          "https://jsonplaceholder.typicode.com/users"
+        );
+
+        setUsers(response.data);
+      } catch (error) {
+        console.log(error.message);
+      }
+    }
+
+    fetchUsers();
+  }, []);
+
+  const filteredUsers = users.filter((user) =>
+    user.name.toLowerCase().includes(
+      search.toLowerCase()
+    )
+  );
+
+  return (
+    <div>
+      <h1>Search Users</h1>
+
+      <input
+        type="text"
+        placeholder="Search by name..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+
+      {filteredUsers.length === 0 ? (
+        <p>No users found</p>
+      ) : (
+        filteredUsers.map((user) => (
+          <div key={user.id}>
+            <h3>{user.name}</h3>
+            <p>{user.email}</p>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+export default App;
+```
+Let's understand the filter logic
+```js
+user.name.toLowerCase().includes(
+  search.toLowerCase()
+)
+```
+
+Let's say the user types:
+```text
+rahul
+```
+
+The program:
+1. Converts the user's name to lowercase.
+2. Converts the search input to lowercase.
+3. Checks whether the name contains the search text.
+4. Returns only matching users.
+
+**Why use `filter()` instead of `map()`?**
+- `map()` transforms every array element.
+- `filter()` selects only the elements that satisfy a condition.
+
+**Example output**
+
+<img width="895" height="247" alt="image" src="https://github.com/user-attachments/assets/c65545b9-119f-423e-bbfe-d7cc4b8f8d19" />
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 12. <b> Quiz: API Integration </b> </summary>
+
+<br/>
+
+Q1. **Which method is commonly used to retrieve data from an API**?
+- [ ] A. POST
+- [ ] B. **GET**
+- [ ] C. DELETE
+- [ ] D. PATCH
+
+> ***GET is used to retrieve resources from a server.***
+
+Q2. **What does `fetch()` return**?
+- [ ] A. Array
+- [ ] B. String
+- [ ] C. **Promise**
+- [ ] D. Boolean
+
+> ***`fetch()` returns a Promise that resolves to a Response object.***
+
+Q3. **How do you access the response body using Axios**?
+- [ ] A. response.json()
+- [ ] B. **`response.data`**
+- [ ] C. response.body()
+- [ ] D. response.value
+
+> **Axios exposes the transformed response body through `response.data`.**
+
+Q4. **Why do we use `JSON.stringify()` in a POST request**?
+- [ ] A. To delete data
+- [ ] B. **To convert an object into a JSON string**
+- [ ] C. To fetch data
+- [ ] D. To update React state
+
+> `JSON.stringify()` serializes a JavaScript object into JSON text.
+
+Q5. **Does Fetch reject automatically for HTTP 404 responses**?
+- [ ] A. Yes, always
+- [ ] B. **No, check `response.ok`**
+- [ ] C. Only with POST
+- [ ] D. Only with Axios
+
+> ***Fetch resolves for HTTP error statuses; check `response.ok` and handle the error yourself***.
+
+</details>
+<!-------------------------------->
+
+---
+
+### 16. - React Performance Optimization, Code Splitting, Lazy Loading and Suspense.
+
+<details>
+  <summary> Contents </summary>
+
+Imagine we're building an e-commerce application with:
+- 1,000 products
+- Product search
+- Shopping cart
+- User dashboard
+- Admin panel
+
+If our application performs unnecessary calculations, renders components repeatedly, or loads everything at once, it may become slow.
+
+React provides several techniques to improve performance.
+
+</details>
+
+<details>
+  <summary> 1. <b> What is Performance Optimization in React? </b> </summary>
+
+<br/>
+
+> Performance optimization means **improving the speed, responsiveness and efficiency of a React application**.
+
+Common techniques include:
+1. `React.memo()`
+2. `useMemo()`
+3. `useCallback()`
+4. Lazy loading
+5. Code splitting
+6. Virtualization for large lists
+7. Avoiding unnecessary re-renders
+
+We have already seen `useMemo` and `useCallback`. Now we'll connect them with other optimization techniques.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 2. <b> What is <code>React.memo()</code>? </b> </summary>
+
+<br/>
+
+> `React.memo()` is **a higher-order component that can prevent unnecessary re-renders of a functional component when its props have not changed.**
+
+**Without `React.memo()`**
+```js
+import { useState } from "react";
+
+function Child({ name }) {
+  console.log("Child rendered");
+
+  return <h2>Hello, {name}</h2>;
+}
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <h1>Count: {count}</h1>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase
+      </button>
+
+      <Child name="Rahul" />
+    </div>
+  );
+}
+
+export default App;
+```
+What happens?
+1. Initially, App renders.
+2. Child renders.
+3. You click Increase.
+4. App renders again because count changed.
+5. Child also renders again.
+
+But the child's `name` prop is still Rahul. </br>
+So, its re-render may be unnecessary.
+
+**With `React.memo()`**
+```js
+import { memo, useState } from "react";
+
+const Child = memo(function Child({ name }) {
+  console.log("Child rendered");
+
+  return <h2>Hello, {name}</h2>;
+});
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <h1>Count: {count}</h1>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase
+      </button>
+
+      <Child name="Rahul" />
+    </div>
+  );
+}
+
+export default App;
+```
+
+**Expected console output**:
+
+Initial render:
+```text
+Child rendered
+```
+After clicking Increase several times:
+```text
+No additional Child rendered messages
+```
+Why? <br/>
+Because the `name` prop has not changed, so `React.memo` can skip the child's re-render.
+
+> Imp: `React.memo` performs a shallow comparison of props by default. If you pass a newly created object or function on every render, it may still consider that prop changed.
+
+Also, `React.memo` does not prevent renders caused by the component's own state or consumed context changing.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 3. <b> What is <code>useMemo()</code>? </b> </summary>
+
+<br/>
+
+> `useMemo()` is a React Hook used to memoize the result of a calculation.
+
+It can avoid repeating expensive calculations when dependencies haven't changed.
+
+**Example without `useMemo`**
+```js
+import { useState } from "react";
+
+function App() {
+  const [number, setNumber] = useState(5);
+  const [count, setCount] = useState(0);
+
+  function calculateSquare() {
+    console.log("Calculating...");
+    return number * number;
+  }
+
+  const square = calculateSquare();
+
+  return (
+    <div>
+      <h2>Square: {square}</h2>
+
+      <button onClick={() => setNumber(number + 1)}>
+        Change Number
+      </button>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase Count
+      </button>
+
+      <p>Count: {count}</p>
+    </div>
+  );
+}
+```
+Problem: </code>
+Every time the component renders, `calculateSquare()` executes—even if only count changes.
+
+**Example with `useMemo`**
+```js
+import { useState, useMemo } from "react";
+
+function App() {
+  const [number, setNumber] = useState(5);
+  const [count, setCount] = useState(0);
+
+  const square = useMemo(() => {
+    console.log("Calculating...");
+    return number * number;
+  }, [number]);
+
+  return (
+    <div>
+      <h2>Square: {square}</h2>
+
+      <button onClick={() => setNumber(number + 1)}>
+        Change Number
+      </button>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase Count
+      </button>
+
+      <p>Count: {count}</p>
+    </div>
+  );
+}
+
+export default App;
+```
+How does it work? </code>
+```js
+useMemo(() => calculation, [dependencies]);
+```
+- First argument: Calculation function.
+- Second argument: Dependency array.
+- React recalculates when a dependency changes.
+- Otherwise, React can reuse the cached result.
+
+Example:
+| Action	       | Calculation    |
+|----------------|----------------|
+| Initial render | Runs           |
+| Increase Count | Does not rerun |
+| Change Number	 | Runs again     |
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 4. <b> What is <code>useCallback()</code>? </b> </summary>
+
+<br/>
+
+> ***`useCallback()` memoizes a function reference.***
+
+It is useful when passing callbacks to memoized child components.
+
+**Example without `useCallback`**
+```js
+import { memo, useState } from "react";
+
+const Child = memo(function Child({ handleClick }) {
+  console.log("Child rendered");
+
+  return (
+    <button onClick={handleClick}>
+      Child Button
+    </button>
+  );
+});
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  const handleClick = () => {
+    console.log("Child button clicked");
+  };
+
+  return (
+    <div>
+      <h2>Count: {count}</h2>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase
+      </button>
+
+      <Child handleClick={handleClick} />
+    </div>
+  );
+}
+
+export default App;
+```
+Problem: </br>
+Every time App renders, a new function reference is created.
+
+`React.memo` sees that the function prop has changed and renders Child again.
+
+**Example with `useCallback`**
+```js
+import {
+  memo,
+  useState,
+  useCallback
+} from "react";
+
+const Child = memo(function Child({ handleClick }) {
+  console.log("Child rendered");
+
+  return (
+    <button onClick={handleClick}>
+      Child Button
+    </button>
+  );
+});
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  const handleClick = useCallback(() => {
+    console.log("Child button clicked");
+  }, []);
+
+  return (
+    <div>
+      <h2>Count: {count}</h2>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase
+      </button>
+
+      <Child handleClick={handleClick} />
+    </div>
+  );
+}
+
+export default App;
+```
+Now the function reference remains stable across renders while its dependencies remain unchanged.
+
+Imp Points:
+- `useMemo()` caches a calculated value.
+- `useCallback()` caches a function reference.
+- `React.memo()` can skip a component re-render when its props are unchanged.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 5. <b> What is Code Splitting? </b> </summary>
+
+<br/>
+
+> Code splitting means **dividing a large JavaScript application bundle into smaller chunks**.
+
+Imagine your application contains:
+- Home page
+- Dashboard
+- Reports
+- Admin panel
+
+If all the code is loaded together, the initial JavaScript bundle may become large.
+
+Code splitting allows parts of the application to be loaded separately.
+
+<img width="572" height="300" alt="image" src="https://github.com/user-attachments/assets/0c7011b6-edb3-4c33-9af7-316b4df47864" />
+
+Benefits:
+1. Reduces initial JavaScript loading.
+2. Can improve initial page load.
+3. Loads features on demand.
+4. Helps manage large applications.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 6. <b> What is Lazy Loading in React? </b> </summary>
+
+<br/>
+
+Lazy loading means loading a component only when it is needed.
+
+React provides `React.lazy()` for this.
+
+Normal import
+```js
+import Dashboard from "./Dashboard";
+```
+The component is included in the application's normal static import graph.
+
+Lazy import
+```js
+import { lazy } from "react";
+
+const Dashboard = lazy(
+  () => import("./Dashboard")
+);
+```
+Now React can load the Dashboard component on demand.
+
+However, lazy-loaded components must be rendered inside a Suspense boundary.
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 7. <b> What is Suspense? </b> </summary>
+
+<br/>
+
+> `Suspense` **displays a fallback UI while a lazy-loaded component is waiting to load.**
+
+Example:
+
+`Dashboard.jsx`
+```js
+function Dashboard() {
+  return (
+    <h1>Welcome to Dashboard</h1>
+  );
+}
+
+export default Dashboard;
+```
+
+`App.jsx`
+```js
+import {
+  lazy,
+  Suspense
+} from "react";
+
+const Dashboard = lazy(
+  () => import("./Dashboard")
+);
+
+function App() {
+  return (
+    <div>
+      <h1>My Application</h1>
+
+      <Suspense fallback={<h2>Loading...</h2>}>
+        <Dashboard />
+      </Suspense>
+    </div>
+  );
+}
+
+export default App;
+```
+What happens?
+1. React renders the application.
+2. Dashboard code is requested when React renders the lazy component.
+3. While the component is loading, Suspense displays `Loading....`
+4. Once the component loads, Dashboard is displayed.
+
+<img width="967" height="292" alt="image" src="https://github.com/user-attachments/assets/1b855ac2-ff5a-46b0-abd4-d716ac814ad1" />
+
+Imp: `Suspense` does not automatically handle every API request made using `fetch` or `Axios`. In this example, it handles the lazy component's loading. Data fetching with Suspense requires a compatible framework or supported Suspense-enabled data source.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 8. <b> Lazy Loading with React Router </b> </summary>
+
+<br/>
+
+Imagine a website with Home, About and Dashboard pages.
+
+We can lazy-load each page so that its code is loaded when needed.
+
+```js
+import {
+  BrowserRouter,
+  Routes,
+  Route
+} from "react-router";
+
+import {
+  lazy,
+  Suspense
+} from "react";
+
+const Home = lazy(() => import("./pages/Home"));
+const About = lazy(() => import("./pages/About"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<h2>Loading page...</h2>}>
+
+        <Routes>
+          <Route path="/" element={<Home />} />
+
+          <Route path="/about" element={<About />} />
+
+          <Route
+            path="/dashboard"
+            element={<Dashboard />}
+          />
+        </Routes>
+
+      </Suspense>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+```
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 9. <b> What is List Virtualization? </b> </summary>
+
+<br/>
+
+Suppose an application displays 10,000 employee records. </br>
+Rendering all 10,000 rows at once can consume significant browser resources.
+
+List virtualization renders only the visible rows and a small buffer around them.
+
+<img width="674" height="304" alt="image" src="https://github.com/user-attachments/assets/205f4a70-e19d-4a3d-8fc3-b2565c918ecf" />
+
+Libraries such as `react-window` can help implement virtualization.
+
+> **List virtualization improves performance by rendering only the visible portion of a large list instead of creating DOM elements for every item.**
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 10. <b> React Performance Optimization - Comparison </b> </summary>
+
+<br/>
+
+| Technique	      | Purpose                              |
+|-----------------|--------------------------------------|
+| `React.memo`	  | Avoid unnecessary component renders  |
+| `useMemo`	      | Cache calculation results            |
+| `useCallback`	  | Cache function references            |
+| `React.lazy`	  | Load components on demand            |
+| `Suspense`	    | Display fallback while content loads |
+| Code splitting	| Divide application code into chunks  |
+| Virtualization	| Render only visible list items       |
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 11. <b> Questions and Answers </b> </summary>
+
+<br/>
+
+Q1. What is React.memo()?
+
+React.memo is a higher-order component that can skip re-rendering a functional component when its props are unchanged.
+
+Q2. What is the difference between useMemo and useCallback?
+
+useMemo caches a calculated value, whereas useCallback caches a function reference.
+
+Q3. What is lazy loading?
+
+Lazy loading means loading a component or resource only when it is needed rather than loading everything initially.
+
+Q4. What is Suspense?
+
+Suspense is a React component that displays fallback content while its children are waiting for supported code or data to load.
+
+Q5. What is code splitting?
+
+Code splitting divides a large JavaScript bundle into smaller chunks that can be loaded separately.
+
+Q6. Does React.memo prevent all re-renders?
+
+No. A component can still re-render when its own state or consumed context changes. Changed props can also trigger a render.
+
+Q7. When should you use useMemo?
+
+Use it when a calculation is expensive and its inputs do not change on every render.
+
+Q8. What is list virtualization?
+
+It is a technique for rendering only the visible items of a large list to reduce rendering and DOM overhead.
+
+Q9. Does lazy loading always improve performance?
+
+Not necessarily. It can reduce initial loading work, but excessive splitting can create more network requests and loading delays. Use it where it provides a meaningful benefit.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 12. <b> Coding Practice </b> </summary>
+
+#### Exercise 1 - `React.memo`, Prevent unnecessary child re-rendering
+
+Create a Parent component with a count state and a Child component receiving a name prop.  <br/>
+Use `React.memo` to prevent unnecessary Child renders when only count changes.
+
+Solution:
+```js
+import { useState, memo } from "react";
+
+const Child = memo(function Child({ name }) {
+  console.log("Child rendered");
+
+  return <h2>Student Name: {name}</h2>;
+});
+
+function Parent() {
+  const [count, setCount] = useState(0);
+
+  console.log("Parent rendered");
+
+  return (
+    <div>
+      <h1>Counter: {count}</h1>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase
+      </button>
+
+      <Child name="Rahul" />
+    </div>
+  );
+}
+
+export default Parent;
+```
+How it works:
+1. Initially, Parent renders.
+2. Child renders and displays Rahul.
+3. Click Increase.
+4. Parent renders again because its state changed.
+5. React.memo compares the Child's previous and current props.
+6. Both props contain `"Rahul"`, so Child skips re-rendering.
+
+> **`React.memo` prevents unnecessary re-renders when a component receives the same props.**
+
+---
+#### Exercise 2 - `useMemo`, Cache expensive calculations
+
+Create two state variables: number and count.  <br/>
+Calculate the square of number using useMemo.  <br/>
+Verify that increasing count does not repeat the calculation.
+
+Solution:
+```js
+import { useState, useMemo } from "react";
+
+function App() {
+  const [number, setNumber] = useState(5);
+  const [count, setCount] = useState(0);
+
+  const square = useMemo(() => {
+    console.log("Calculating square...");
+
+    return number * number;
+  }, [number]);
+
+  return (
+    <div>
+      <h2>Number: {number}</h2>
+      <h2>Square: {square}</h2>
+
+      <button onClick={() => setNumber(number + 1)}>
+        Change Number
+      </button>
+
+      <h2>Counter: {count}</h2>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase Counter
+      </button>
+    </div>
+  );
+}
+
+export default App;
+```
+How it works:
+- Initially, number = 5, square = 25.
+- Click Increase Counter: only count changes; square calculation is reused.
+- Click Change Number: number becomes 6; square recalculates to 36.
+
+Expected console output:
+```text
+Calculating square...
+```
+This appears initially and again whenever `number` changes.
+
+> **`useMemo` caches a calculated value and recalculates it when its dependencies change.**
+
+---
+#### Exercise 3 - `useCallback`, Prevent unnecessary function recreation
+
+Create a memoized Child component receiving a button click function.  <br/>
+Use `useCallback` in the Parent to keep the function reference stable.
+
+Problem: Pass a function from Parent to a memoized Child. Prevent the Child from re-rendering when an unrelated counter changes.
+
+Solution:
+```js
+import { useState, useCallback, memo } from "react";
+
+const Child = memo(function Child({ onClick }) {
+  console.log("Child rendered");
+
+  return (
+    <button onClick={onClick}>
+      Click Me
+    </button>
+  );
+});
+
+function Parent() {
+  const [count, setCount] = useState(0);
+
+  const handleClick = useCallback(() => {
+    alert("Hello from Child!");
+  }, []);
+
+  return (
+    <div>
+      <h2>Counter: {count}</h2>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase Counter
+      </button>
+
+      <Child onClick={handleClick} />
+    </div>
+  );
+}
+
+export default Parent;
+```
+How it works:
+- `useCallback` preserves the function reference between renders.
+- `React.memo` compares the Child's props.
+- The `onClick` reference remains the same.
+- Therefore, changing the Parent counter does not require Child to re-render.
+
+Important difference:
+| Hook	        | What it caches     |
+|---------------|--------------------|
+| `useMemo`	    | Calculated value   |
+| `useCallback`	| Function reference |
+
+
+
+---
+#### Exercise 4 - `React.lazy` and `Suspense` - Lazy loading components
+
+Create a Dashboard component and lazy-load it using `React.lazy`.  <br/>
+Display 'Loading Dashboard...' using Suspense while it loads.
+
+Problem: Load the Dashboard component only when it is needed.
+
+Step 1: Create `Dashboard.jsx`
+```js
+function Dashboard() {
+  return (
+    <div>
+      <h1>Welcome to Dashboard!</h1>
+      <p>This component was loaded lazily.</p>
+    </div>
+  );
+}
+
+export default Dashboard;
+```
+Step 2: Create `App.jsx`
+```js
+import { lazy, Suspense, useState } from "react";
+
+const Dashboard = lazy(() => import("./Dashboard"));
+
+function App() {
+  const [showDashboard, setShowDashboard] = useState(false);
+
+  return (
+    <div>
+      <h1>My React Application</h1>
+
+      <button onClick={() => setShowDashboard(true)}>
+        Open Dashboard
+      </button>
+
+      {showDashboard && (
+        <Suspense fallback={<h2>Loading Dashboard...</h2>}>
+          <Dashboard />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+export default App;
+```
+How it works:
+1. Dashboard is not loaded as part of the initial component rendering.
+2. Click Open Dashboard.
+3. React starts loading the Dashboard module.
+4. Suspense displays `Loading Dashboard...` while it loads.
+5. Once loaded, Dashboard appears.
+
+Main Points
+- `React.lazy()` loads a component dynamically.
+- `Suspense` displays fallback UI while the lazy component is loading.
+- Lazy loading helps reduce the initial JavaScript bundle size.
+
+
+---
+#### Exercise 5 - React Router Lazy Loading
+
+Create Home, About and Dashboard pages.  <br/>
+Configure React Router and lazy-load all three pages with Suspense.
+
+Problem: Lazy-load Home, About, and Dashboard pages using React Router.
+
+**Step 1: Create three components**
+
+`Home.jsx`
+```js
+export default function Home() {
+  return <h1>Home Page</h1>;
+}
+```
+
+`About.jsx`
+```js
+export default function About() {
+  return <h1>About Page</h1>;
+}
+```
+
+`Dashboard.jsx`
+```js
+export default function Dashboard() {
+  return <h1>Dashboard Page</h1>;
+}
+```
+
+**Step 2: Create `App.jsx`**
+
+```js
+import { lazy, Suspense } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link
+} from "react-router";
+
+const Home = lazy(() => import("./Home"));
+const About = lazy(() => import("./About"));
+const Dashboard = lazy(() => import("./Dashboard"));
+
+function App() {
+  return (
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Home</Link> |
+        <Link to="/about">About</Link> |
+        <Link to="/dashboard">Dashboard</Link>
+      </nav>
+
+      <Suspense fallback={<h2>Loading Page...</h2>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+```
+How it works:
+- Each page is loaded when its route is visited.
+- React Router handles navigation.
+- React.lazy loads the page module.
+- Suspense displays the loading message.
+
+> Imp: This example uses the modern `react-router` package. If your project uses a React Router version or tutorial based on `react-router-dom`, use the corresponding imports from that package.
+
+
+---
+#### Exercise 6 - Large List Optimization
+
+Create an employee list containing 1,000 records.  <br/>
+Explore how list virtualization can render only visible items using a suitable virtualization library.
+
+Problem: You have 1,000 employee records. Rendering all records at once can affect performance.
+
+One solution is list virtualization.
+
+Instead of rendering all 1,000 employees, virtualization renders only the visible items and a small buffer.
+
+Install:
+```bash
+npm install react-window
+```
+
+Example using the `react-window` v1 API:
+```js
+import { FixedSizeList } from "react-window";
+
+const employees = Array.from(
+  { length: 1000 },
+  (_, index) => ({
+    id: index + 1,
+    name: `Employee ${index + 1}`
+  })
+);
+
+function EmployeeRow({ index, style }) {
+  const employee = employees[index];
+
+  return (
+    <div style={style}>
+      {employee.id} - {employee.name}
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div>
+      <h1>Employee List</h1>
+
+      <FixedSizeList
+        height={400}
+        width={400}
+        itemCount={employees.length}
+        itemSize={35}
+      >
+        {EmployeeRow}
+      </FixedSizeList>
+    </div>
+  );
+}
+
+export default App;
+```
+How it works:
+- `height={400}` defines the visible list height.
+- `itemCount` tells the list how many employees exist.
+- `itemSize={35}` sets each row's height.
+- `EmployeeRow` renders the employee at the requested index.
+- Only visible rows need to be mounted.
+
+
+> List virtualization improves performance when displaying large datasets by rendering only the visible portion of a list.
+  
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 13. <b> Quiz: React Performance  </b> </summary>
+
+<br/>
+
+Q1. **Which tool can prevent unnecessary child component renders when props are unchanged?**
+- [ ] A. `useEffect`
+- [x] B. **`React.memo`**
+- [ ] C. `useState`
+- [ ] D. `useParams`
+
+> ***`React.memo` can skip rendering when the component's props are unchanged.***
+
+Q2. **Which Hook memoizes a calculated value?**
+- [ ] A. `useCallback`
+- [ ] B. `useEffect`
+- [x] C. **`useMemo`**
+- [ ] D. `useRef`
+
+> ***`useMemo` caches the result of a calculation.***
+
+Q3. **Which Hook memoizes a function reference?**
+- [ ] A. `useMemo`
+- [x] B. **`useCallback`**
+- [ ] C. `useState`
+- [ ] D. `useContext`
+
+> ***`useCallback` caches a function reference between renders.***
+
+Q4. **Which React feature displays fallback content while a lazy component loads?**
+- [ ] A. `React.memo`
+- [ ] B. `useReducer`
+- [x] C. **`Suspense`**
+- [ ] D. `Outlet`
+
+> ***`Suspense` displays fallback content until its supported children are ready.***
+
+Q5. **What is the main purpose of code splitting?**
+- [ ] A. Increase bundle size
+- [x] B. **Divide code into smaller chunks**
+- [ ] C. Remove React components
+- [ ] D. Replace useState
+
+> ***Code splitting creates smaller chunks that can be loaded separately.***
+
+**Quick Recap**
+
+Que: What does `React.memo` do?	  <br/>
+Ans: Memoizes a component based on its props.
+
+Que: What does `useMemo` cache?   <br/>
+Ans: A calculated value.
+
+Que: What does `useCallback` cache?   <br/>
+Ans: A function reference.
+
+Que: What is `React.lazy`?	  <br/>
+Ans: Dynamically loads a component.
+
+Que: What is `Suspense`?	  <br/>
+Ans: Displays fallback UI while supported content loads.
+
+Que: What is list virtualization?	  <br/>
+Ans: Renders only visible list items.
+
+
+</details>
+<!-------------------------------->
+
+---
+
+### 17.  React Project Structure, Environment Variables, Build and Deployment.
+
+<details>
+  <summary> Contents </summary>
+
+As a Full Stack Developer companies expect you to understand how to organize, configure, build, and deploy a React application not just write components.
+
+So, knowing how to prepare a React application for production is important.
+
+</details>
+
+<details>
+  <summary> 1. <b> Organizing a React project </b> </summary>
+
+<br/>
+
+When we create a React application using Vite, the initial structure looks like this:
+
+```text
+my-react-app/
+│
+├── node_modules/
+├── public/
+│
+├── src/
+│   ├── assets/
+│   ├── components/
+│   ├── pages/
+│   ├── hooks/
+│   ├── services/
+│   ├── context/
+│   ├── utils/
+│   │
+│   ├── App.jsx
+│   ├── App.css
+│   └── main.jsx
+│
+├── .env
+├── .gitignore
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js
+```
+
+Let's understand the important folders.
+| Folder	      | Purpose	                 | Example        |
+|---------------|--------------------------|----------------|
+| `components/` | Reusable UI components	 | Navbar, Button |
+| `pages/`	    | Full application pages	 | Home, Login    |
+| `assets/`	    | Images, fonts, icons	   | logo.png       |
+| `hooks/`	    | Custom React Hooks	     | useFetch       |
+| `services/`	  | API communication	       | userService.js |
+| `context/`	  | Shared application state | AuthContext    |
+| `utils/` 	    | Helper functions	       | formatDate.js  |
+
+**Why do we organize projects this way?** <br/>
+Imagine you're developing an e-commerce application.
+
+Without proper organization, all your components, API calls, and helper functions might be placed inside one large file.
+
+This makes the application difficult to maintain.
+
+With proper organization:
+- Components can be reused.
+- API logic stays separate from UI logic.
+- Bugs are easier to identify.
+- Multiple developers can work on different parts.
+
+**Example: Creating reusable components**
+
+`src/components/Navbar.jsx`
+```js
+function Navbar() {
+  return (
+    <nav>
+      <h2>My Shopping App</h2>
+    </nav>
+  );
+}
+
+export default Navbar;
+```
+
+`src/pages/Home.jsx`
+```js
+import Navbar from "../components/Navbar";
+
+function Home() {
+  return (
+    <div>
+      <Navbar />
+      <h1>Welcome to Home Page</h1>
+    </div>
+  );
+}
+
+export default Home;
+```
+
+`src/App.jsx`
+```js
+import Home from "./pages/Home";
+
+function App() {
+  return <Home />;
+}
+
+export default App;
+```
+
+Remember: A folder structure is a convention, not a strict React requirement. We can organize files according to our application's size and needs.
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 2. <b> What are Environment Variables? </b> </summary>
+
+<br/>
+
+Environment variables are configuration values that can change depending on the environment in which your application runs.
+
+For example:
+- Development environment: local backend API.
+- Production environment: deployed backend API.
+
+Suppose your development API is:
+```text
+http://localhost:5000/api
+```
+
+And your production API is:
+```text
+https://api.myapp.com/api
+```
+
+Instead of hardcoding the URL throughout our application, we can use an environment variable.
+
+
+**Environment variables in Vite**
+
+Vite uses environment files such as:
+| File	             | Purpose                                             |
+|--------------------|-----------------------------------------------------|
+| `.env`	           | Available in all environments                       |
+| `.env.development` | Development-specific configuration                  |
+| `.env.production`	 | Production-specific configuration                   |
+| `.env.local`	     | Local configuration, generally not committed to Git |
+
+Create a `.env` file in your project root:
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+Impo: Vite only exposes environment variables prefixed with `VITE_` to frontend code by default.
+
+
+**Access environment variables**
+
+We can access them using:
+```js
+const apiUrl = import.meta.env.VITE_API_URL;
+
+console.log(apiUrl);
+```
+Syntax:
+```js
+import.meta.env
+```
+It is different from Node.js:
+```js
+process.env
+```
+
+
+**Development and production configuration**
+
+`.env.development`
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+`.env.production`
+```env
+VITE_API_URL=https://api.myapp.com/api
+```
+
+Now, when we run:
+```bash
+npm run dev
+```
+
+Vite uses development configuration.
+
+When we run:
+```bash
+npm run build
+```
+
+**Vite uses production configuration by default.**
+
+> **Important security rule**  <br/>
+> Never store passwords, database credentials, private API keys, or secret tokens in frontend environment variables.
+> <br/> Anything exposed through VITE_ can become visible to users in the browser's built JavaScript. <br/>
+> Keep private credentials on your backend.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 3. <b> Using Environment Variables with Axios </b> </summary>
+
+<br/>
+
+In real-world projects, we usually avoid writing the API URL repeatedly.
+
+Instead, we create a reusable Axios instance.
+
+First, install Axios:
+```bash
+npm install axios
+```
+
+Create: `src/services/api.js`
+
+```js
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  timeout: 10000
+});
+
+export default api;
+```
+
+Now create: `src/services/userService.js`
+
+```js
+import api from "./api";
+
+export const getUsers = async () => {
+  const response = await api.get("/users");
+
+  return response.data;
+};
+```
+Use this service inside our component: `src/pages/Users.jsx`
+```js
+import { useEffect, useState } from "react";
+import { getUsers } from "../services/userService";
+
+function Users() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const data = await getUsers();
+        setUsers(data);
+      } catch (error) {
+        console.error("Error fetching users:", error);
+      }
+    }
+
+    fetchUsers();
+  }, []);
+
+  return (
+    <div>
+      <h1>Users</h1>
+
+      {users.map((user) => (
+        <p key={user.id}>{user.name}</p>
+      ))}
+    </div>
+  );
+}
+
+export default Users;
+```
+
+**Why is this approach useful?**
+1. API configuration is centralized.
+2. We can change the API URL without editing every component.
+3. API logic is separated from UI logic.
+4. We can reuse API functions across multiple pages.
 
 
 
@@ -12947,9 +15902,1377 @@ Q5. **What does `useNavigate` do?**
 <!-------------------------------->
 
 <details>
-  <summary> 2. <b>  </b> </summary>
+  <summary> 4. <b> Development Build vs Production Build </b> </summary>
 
 <br/>
+
+When developing an application, we use the development server.
+
+```bash
+npm run dev
+```
+
+But we should not deploy our development environment directly to users. <br/>
+Instead, we create a production build.
+
+**What is a production build?** <br/>
+A production build prepares your application for deployment.
+
+It generally includes:
+- Bundling JavaScript and CSS.
+- Minification of code.
+- Asset optimization.
+- Generating production-ready files.
+- Splitting code into chunks where appropriate.
+
+
+**Create a production build**
+
+Run:
+```bash
+npm run build
+```
+
+Vite generates a `dist/` directory.
+
+Example:
+```text
+my-react-app/
+│
+├── src/
+├── public/
+├── dist/
+│   ├── assets/
+│   │   ├── index-abc123.js
+│   │   └── index-xyz456.css
+│   │
+│   └── index.html
+│
+├── package.json
+└── vite.config.js
+```
+The `dist` folder contains the files you deploy.
+
+
+**Preview the production build**
+
+Run:
+```bash
+npm run preview
+```
+This starts a local server to preview your production build.
+
+**Remember these three commands:**
+
+| Command	          | Purpose                          |
+|-------------------|----------------------------------|
+| `npm run dev`	    | Start development server         |
+| `npm run build`	  | Generate production files        |
+| `npm run preview` | Preview production build locally |
+
+> The `dist` directory is Vite's default production output directory. It is not the same as our development source folder.
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 5. <b> What is Deployment? </b> </summary>
+
+<br/>
+
+> **Deployment means making your application available to users over the internet.**
+
+For example, during development, we access our React application through:
+```text
+http://localhost:5173
+```
+
+After deployment, users might access it through:
+```bash
+https://my-react-app.vercel.app
+```
+
+
+**Popular deployment platforms**
+
+| 1. Vercel |
+| :----: |
+| <img width="50" height="50" alt="image" src="https://github.com/user-attachments/assets/d5609d5e-4312-48cc-a20c-684f60aaade5" /> |
+| Popular for React, Next.js and frontend deployments.      |
+| [Vercel website](https://vercel.com/) |
+
+| 2. Netlify |
+| :--------: |
+| <img width="50" height="50" alt="image" src="https://github.com/user-attachments/assets/ae28b6bd-6a57-4d98-a429-b3e4545568b3" /> |
+| Supports static sites and frontend deployment workflows.   |
+| [Netlify website](https://www.netlify.com/) |
+
+
+
+| 3. GitHub Pages |
+| :-------------: |
+| <img width="50" height="50" alt="image" src="https://github.com/user-attachments/assets/fb62276f-c4d7-4481-b7f3-fed7173b2188" /> |
+| Can host static websites and React production builds.    |
+| [GitHub Pages website](https://pages.github.com/) |
+
+
+**Typical deployment workflow**
+1. Develop your React application in VS Code.
+2. Test your application locally.
+3. Push the project to GitHub.
+4. Connect your GitHub repository to a hosting platform.
+5. Configure environment variables in the hosting platform.
+6. Set the build command to `npm run build`.
+7. Set the output directory to `dist`.
+8. Deploy and test the live application.
+
+**Imp: React Router and 404 errors**
+
+Suppose our application has these routes:
+```text
+/
+ /about
+ /dashboard
+```
+We navigate to:
+```text
+https://myapp.com/dashboard
+```
+It works when navigating inside React. <br/>
+But when you refresh the browser, you might receive a 404 error.
+
+**Why?** <br/>
+Because the hosting server may look for an actual /dashboard file or directory instead of serving your React application's `index.html`.
+
+Solution: Configure the hosting platform to rewrite application routes to `index.html` (history fallback).
+
+For example, with Netlify, create: `public/_redirects`
+```text
+/* /index.html 200
+```
+This tells Netlify to serve the React entry page for application routes, allowing React Router to handle navigation.
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 6. <b>  Build and Deployment: Example </b> </summary>
+
+<br/>
+
+Suppose we have finished a React project.
+
+Our deployment checklist should look like this:
+- [x] 1. Check that the application runs locally.
+- [x] 2. Test all routes and forms.
+- [x] 3. Configure production API URL.
+- [x] 4. Remove unnecessary debugging logs.
+- [x] 5. Check that no secrets are exposed.
+- [x] 6. Run `npm run build`.
+- [x] 7. Fix any build errors.
+- [x] 8. Test using `npm run preview`.
+- [x] 9. Push code to GitHub.
+- [x] 10. Configure hosting settings and environment variables.
+- [x] 11. Deploy and test the live URL.
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 7. <b> Questions and Answers </b> </summary>
+
+<br/>
+
+Q1. **What is a good folder structure for a React project?** </br>
+Ans: A good folder structure separates components, pages, hooks, services, assets, context, and utility functions. This improves maintainability, reusability, and readability.
+
+Q2. **What are environment variables?** </br>
+Ans: Environment variables are configuration values used to customize an application for different environments, such as development and production.
+
+Q3. **How do you access environment variables in Vite?** </br>
+Ans: Using:
+```js
+import.meta.env.VITE_API_URL
+```
+
+Q4. **Why do Vite environment variables need the `VITE_` prefix?** </br>
+Ans: Vite exposes only variables with the configured public prefix (default `VITE_`) to frontend code. This helps control which environment variables become available in the browser.
+
+Q5. What is the **difference between development and production builds?** </br>
+Ans: Development builds support development workflows such as fast refresh and debugging. Production builds are optimized and generated for deployment.
+
+Q6. **What is the purpose of the `dist` folder?** </br>
+Ans: It contains the production-ready output generated by Vite's build process.
+
+Q7. **What is deployment?** </br>
+Ans: Deployment is the process of publishing an application to a hosting environment so users can access it.
+
+Q8. **Why does refreshing a React Router page sometimes return 404?** </br>
+Ans: The server does not automatically recognize client-side routes. A rewrite or history fallback configuration is needed to serve `index.html`.
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 8. <b> Coding Practice </b> </summary>
+
+
+#### Exercise 1 - Project Structure
+
+Create a React project structure containing:
+- `components/Navbar.jsx`
+- `pages/Home.jsx`
+- `pages/About.jsx`
+- `services/api.js`
+- `utils/formatDate.js`
+
+Import Navbar into Home and Home into App.
+
+Solution: Organize a React project
+
+**Step 1: Create the folder structure**
+```text
+src/
+│
+├── components/
+│   └── Navbar.jsx
+│
+├── pages/
+│   ├── Home.jsx
+│   └── About.jsx
+│
+├── services/
+│   └── api.js
+│
+├── utils/
+│   └── formatDate.js
+│
+├── App.jsx
+└── main.jsx
+```
+
+**Step 2: Create `Navbar.jsx`**
+
+`src/components/Navbar.jsx`
+```jsx
+function Navbar() {
+  return (
+    <nav>
+      <h2>My React Application</h2>
+
+      <ul>
+        <li>Home</li>
+        <li>About</li>
+      </ul>
+    </nav>
+  );
+}
+
+export default Navbar;
+```
+Here: Navbar is a reusable component. We can import it into multiple pages.
+
+**Step 3: Create `Home.jsx`**
+
+`src/pages/Home.jsx`
+```jsx
+import Navbar from "../components/Navbar";
+
+function Home() {
+  return (
+    <div>
+      <Navbar />
+
+      <h1>Welcome to Home Page</h1>
+      <p>Learning React Project Structure.</p>
+    </div>
+  );
+}
+
+export default Home;
+```
+
+**Step 4: Create `About.jsx`**
+
+`src/pages/About.jsx`
+```jsx
+function About() {
+  return (
+    <div>
+      <h1>About Us</h1>
+      <p>This is our React application.</p>
+    </div>
+  );
+}
+
+export default About;
+```
+
+**Step 5: Import Home into `App.jsx`**
+
+`src/App.jsx`
+```jsx
+import Home from "./pages/Home";
+
+function App() {
+  return (
+    <div>
+      <Home />
+    </div>
+  );
+}
+
+export default App;
+```
+
+**Expected browser output**:
+
+<img width="680" height="147" alt="image" src="https://github.com/user-attachments/assets/73f90301-c775-45dc-a6bd-3272e09ae840" />
+
+What did we learn?
+- `components/` stores reusable UI components.
+- `pages/` stores complete pages.
+- `services/` stores API-related logic.
+- `utils/` stores helper functions.
+
+---
+#### Exercise 2 - Environment Variables in Vite
+
+Create a `.env` file containing:
+```env
+VITE_API_URL=https://api.example.com
+```
+Read the URL using `import.meta.env` and display it in your browser.
+
+Task: Creating a `.env` file and access its value inside React.
+
+**Step 1: Create `.env`** <br/>
+Place this file in your project root, alongside `package.json`.
+```env
+VITE_API_URL=https://api.example.com
+```
+
+**Step 2: Access the environment variable** <br/>
+`src/App.jsx`
+```jsx
+function App() {
+  const apiUrl = import.meta.env.VITE_API_URL;
+
+  return (
+    <div>
+      <h1>Environment Variables</h1>
+
+      <p>API URL: {apiUrl}</p>
+    </div>
+  );
+}
+
+export default App;
+```
+Expected browser output:
+```text
+Environment Variables
+
+API URL: https://api.example.com
+```
+
+**Step 3: Development and production environments** <br/>
+`.env.development`
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+`.env.production`
+```env
+VITE_API_URL=https://api.example.com/api
+```
+Vite loads the appropriate file for the selected mode.
+
+Imp: Restart the development server after changing environment files.
+
+> **Security tip** <br/>
+Never put database passwords, private API keys, or secret credentials in `VITE_` variables. Frontend environment values are exposed in the browser bundle.
+
+---
+#### Exercise 3 - Axios Configuration
+
+Create a reusable Axios instance using the environment variable as its `baseURL`. <br/>
+Then create a `getUsers()` function to fetch users from `/users`.
+
+
+**Step 1: Install Axios**
+
+Open your VS Code terminal:
+```bash
+npm install axios
+```
+
+**Step 2: Create `api.js`**
+
+`src/services/api.js`
+```js
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  timeout: 10000
+});
+
+export default api;
+```
+Here:
+- `axios.create()` creates a reusable Axios instance.
+- `baseURL` defines the common API URL.
+- `timeout: 10000` means a request can time out after 10 seconds.
+
+**Step 3: Create `userService.js`**
+
+`src/services/userService.js`
+```js
+import api from "./api";
+
+export const getUsers = async () => {
+  const response = await api.get("/users");
+
+  return response.data;
+};
+```
+We use `api.get("/users")` rather than repeating the entire API URL.
+
+**Step 4: Use it inside `Users.jsx`**
+
+`src/pages/Users.jsx`
+```jsx
+import { useEffect, useState } from "react";
+import { getUsers } from "../services/userService";
+
+function Users() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const data = await getUsers();
+
+        setUsers(data);
+      } catch (err) {
+        setError("Unable to fetch users.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchUsers();
+  }, []);
+
+  if (loading) {
+    return <h2>Loading users...</h2>;
+  }
+
+  if (error) {
+    return <h2>{error}</h2>;
+  }
+
+  return (
+    <div>
+      <h1>Users List</h1>
+
+      {users.map((user) => (
+        <p key={user.id}>{user.name}</p>
+      ))}
+    </div>
+  );
+}
+
+export default Users;
+```
+
+**Step 5: Display Users in `App.jsx`**
+
+```jsx
+import Users from "./pages/Users";
+
+function App() {
+  return <Users />;
+}
+
+export default App;
+```
+
+**Execution flow**:
+
+<img width="232" height="260" alt="image" src="https://github.com/user-attachments/assets/cd870544-5180-4914-8b33-3856ee966f10" />
+
+This is a common pattern in professional React applications.
+
+
+---
+#### Exercise 4 - Production Build
+
+Explain and execute the following commands:
+```bash
+npm run dev
+npm run build
+npm run preview
+```
+Identify what each command does and what the `dist` folder contains.
+
+**Step 1: Start the development server**
+
+```bash
+npm run dev
+```
+
+What happens?
+- Vite starts its development server.
+- You can access your application in the browser.
+- Changes are reflected using Hot Module Replacement (HMR).
+
+Typical URL:
+```text
+http://localhost:5173
+```
+
+**Step 2: Generate a production build**
+
+```bash
+npm run build
+```
+
+Vite generates a `dist` folder.
+
+Example:
+```text
+dist/
+│
+├── assets/
+│   ├── index-abc123.js
+│   └── index-xyz456.css
+│
+└── index.html
+```
+
+What happens during the build?
+1. React application source files are processed.
+2. JavaScript and CSS are bundled and optimized.
+3. Assets are prepared for production.
+4. Production files are generated inside `dist/`.
+
+**Step 3: Preview the production build**
+
+```bash
+npm run preview
+```
+This lets you test the production build locally before deployment.
+
+#### Points to remember:
+
+| Command	          | Purpose                          |
+|-------------------|----------------------------------|
+| `npm run dev`	    | Develop the application          |
+| `npm run build`	  | Generate production files        |
+| `npm run preview`	| Preview production files locally |
+
+**Practical exercise in VS Code**
+
+Run these commands one by one:
+```bash
+npm run dev
+```
+Stop the server using `Ctrl + C`. <br/>
+Then:
+```bash
+npm run build
+```
+Finally:
+```bash
+npm run preview
+```
+Open the preview URL shown in your terminal.
+
+
+---
+#### Exercise 5 - Deployment
+
+Assume you have completed a React project. <br/>
+Explain how you would deploy it using Vercel or Netlify, including the build command, output directory, and production API URL.
+
+Task: Deploying our completed React application.
+
+Let's understand the Vercel deployment workflow.
+
+<img width="642" height="357" alt="image" src="https://github.com/user-attachments/assets/e6cc739b-c1bc-45d6-aff7-5d0e1f62c866" />
+
+**Step 1: Prepare your project**
+
+Before deployment, execute:
+```bash
+npm run build
+```
+Ensure there are no build errors.
+
+**Step 2: Push your project to GitHub**
+
+Create a GitHub repository and push your project. <br/>
+Commands:
+```bash
+git init
+git add .
+git commit -m "Initial React project"
+git branch -M main
+git remote add origin YOUR_GITHUB_REPOSITORY_URL
+git push -u origin main
+```
+Replace the repository URL with your actual GitHub repository URL.
+
+**Step 3: Open Vercel**
+
+Visit [Vercel](https://vercel.com/)
+1. Sign in.
+2. Select Add New Project.
+3. Import your GitHub repository.
+4. Select your React project.
+
+**Step 4: Configure build settings**
+
+| Typical Vite deployment settings |
+| :------------------------------: |
+| Framework preset <br/> Vite             |
+| Build command <br/> ```npm run build``` |
+| Output directory <br/> `dist`           |
+| Install command ```npm install```       |
+
+**Step 5: Configure environment variables**
+
+In Vercel project settings, add:
+| Key	           | Value                         |
+|----------------|-------------------------------|
+| `VITE_API_URL` | `https://api.example.com/api` |
+
+Save the configuration and redeploy.
+
+Remember: frontend environment variables are public. Never put private credentials here.
+
+**Step 6: Deployment completed**
+
+Vercel provides a public URL, for example:
+```text
+https://my-react-app.vercel.app
+```
+Users can now access our application.
+
+**What about Netlify?** <br/>
+The workflow is similar:
+- Connect your GitHub repository.
+- Set build command to `npm run build`.
+- Set publish directory to `dist`.
+- Configure environment variables.
+- Deploy.
+
+[Netlify deployment documentation](https://docs.netlify.com/)
+
+---
+#### Exercise 6 - Debugging a Deployment Problem
+
+Your React application works on the home page, but refreshing /dashboard returns a 404 error.
+
+Explain why this happens and how you would fix it.
+
+**Fix React Router 404 on page refresh**
+
+**Problem**: <br/>
+Our application works when navigating from Home to Dashboard, but refreshing this URL causes a 404:
+```text
+https://myapp.com/dashboard
+```
+
+**Why does this happen?** <br/>
+Suppose your React application has the following routes:
+```js
+<Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/about" element={<About />} />
+  <Route path="/dashboard" element={<Dashboard />} />
+</Routes>
+```
+When we navigate from Home to Dashboard using React Router, React handles the navigation in the browser. <br/>
+However, when we refresh /dashboard, the browser sends a new request to the hosting server. <br/>
+The server might search for a physical /dashboard file or directory. <br/>
+It cannot find one, so it returns 404.
+
+
+Solution: **Configure a fallback to `index.html`**
+
+For Netlify, create a file named `_redirects` inside our `public` folder.
+
+Project structure:
+```text
+my-react-app/
+│
+├── public/
+│   └── _redirects
+│
+├── src/
+├── package.json
+└── vite.config.js
+```
+Inside `public/_redirects`, write:
+```text
+/* /index.html 200
+```
+What does this do?
+- Any unmatched URL is rewritten to `index.html`.
+- React loads normally.
+- React Router identifies the requested route.
+- The correct component is displayed.
+
+
+For Vercel, you can instead create `vercel.json` in our project root:
+```json
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+```
+
+Expected result:
+| Action	                 | Result         |
+|--------------------------|----------------|
+| Open `/`	               | Home page      |
+| Navigate to `/dashboard` | Dashboard page |
+| Refresh `/dashboard`	   | Dashboard page |
+| Open `/about` directly	 | About page     |
+
+> For a Single Page Application using React Router, configure server-side fallback or rewrite rules so that client-side routes resolve to index.html.
+
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 9. <b> Quiz: Project Structure, Environment and Deployment </b> </summary>
+
+<br/>
+
+
+Q1. **Which folder generally contains reusable React components?**
+- [ ] A. pages
+- [x] B. **components**
+- [ ] C. services
+- [ ] D. utils
+
+> ***The components folder contains reusable UI elements.***
+
+Q2. **How do you access a Vite environment variable in React?**
+- [ ] A. `process.env.API_URL`
+- [x] B. **`import.meta.env.VITE_API_URL`**
+- [ ] C. `window.env.API_URL`
+- [ ] D. `React.env.API_URL`
+
+> ***Vite exposes configured client-side variables through `import.meta.env.`***
+
+Q3. **Which prefix is required by default for Vite client-side environment variables?**
+- [ ] A. `REACT_`
+- [ ] B. `NODE_`
+- [x] C. **`VITE_`**
+- [ ] D. `APP_`
+
+> ***`VITE_` is the default public environment-variable prefix.***
+
+Q4. **Which command generates a production build in Vite?**
+- [ ] A. `npm run dev`
+- [ ] B. `npm run start`
+- [x] C. **`npm run build`**
+- [ ] D. `npm run install`
+
+> ***`npm run build` invokes Vite's production build.***
+
+Q5. **Which folder is generated by Vite's default build?**
+- [ ] A. build
+- [x] B. **`dist`**
+- [ ] C. output
+- [ ] D. release
+
+> ***Vite outputs production files into `dist` by default.***
+
+Q6. **Which command previews a Vite production build locally?**
+- [x] A. **`npm run preview`**
+- [ ] B. `npm run dev`
+- [ ] C. `npm run test`
+- [ ] D. `npm run serve`
+
+> ***`npm run preview` serves the built output locally.***
+
+Q7. **Should private database passwords be stored in `VITE_` variables?**
+- [ ] A. Yes
+- [x] B. **No**
+- [ ] C. Only in production
+- [ ] D. Only in development
+
+> ***Frontend variables are visible to users. Keep secrets on the backend.***
+
+Q8. **What is the purpose of a services folder?**
+- [ ] A. Store images
+- [x] B. Store API communication logic
+- [ ] C. Store page CSS only
+- [ ] D. Store HTML files
+
+> ***Services commonly centralize API requests and related logic.***
+
+Q9. **Why can refreshing a nested React Router URL produce a 404?**
+- [ ] A. React cannot render pages
+- [x] B. **The server lacks a fallback for client-side routes**
+- [ ] C. CSS is missing
+- [ ] D. useState failed
+
+> ***Configure the host to rewrite client-side routes to `index.html`.***
+
+Q10. **What is the purpose of deployment?**
+- [ ] A. Writing JSX
+- [ ] B. Creating components
+- [x] C. **Publishing the application for users**
+- [ ] D. Installing Node.js
+
+> ***Deployment publishes your application to a hosting environment.***
+
+Quick Recap
+
+| Concept	              | Important point                                            |
+|-----------------------|------------------------------------------------------------|
+| Project structure	    | Separates components, pages, services, hooks and utilities |
+| Environment variables	| Store environment-specific configuration                   |
+| Vite prefix	          | `VITE_`                                                    |
+| Access variable	      | `import.meta.env`                                          |
+| Axios instance	      | Centralizes API configuration                              |
+| Development command	  | `npm run dev`                                              |
+| Production command	  | `npm run build`                                            |
+| Preview command	      | `npm run preview`                                          |
+| Build output	        | `dist/`                                                    |
+| Deployment	          | Publishes the application online                           |
+| SPA routing	          | Requires server fallback configuration                     |
+
+
+
+</details>
+<!-------------------------------->
+
+---
+
+### 18. State Management with Redux Toolkit.
+
+<details>
+  <summary> Contents </summary>
+
+We'll cover Redux, Store, Actions, Reducers, `useSelector`, `useDispatch`, Redux Toolkit, and API integration using `createAsyncThunk`
+
+This is an important for Full Stack Developer, especially when working with medium-sized and large React applications.
+
+So far, we've learned:
+- `useState` for component-level state.
+- `useContext` for sharing state across components.
+- `useReducer` for managing more complex state logic.
+
+Now we'll learn Redux Toolkit, a popular solution for managing global application state.
+
+
+</details>
+
+<details>
+  <summary> 1. <b> What is State Management? </b> </summary>
+
+<br/>
+
+First, let's understand the problem.
+
+Imagine we're building an e-commerce application.
+
+Our application has:
+- Navbar
+- Product List
+- Product Details
+- Shopping Cart
+- Checkout Page
+- User Profile
+- 
+Suppose a user adds a product to the cart.
+
+The cart information needs to be available in multiple components.
+
+<img width="712" height="407" alt="image" src="https://github.com/user-attachments/assets/8399d6f0-3ea2-4b46-aec4-61fa389c7b1a" />
+
+Without centralized state management, we might pass data through multiple components using props. <br/>
+This is called prop drilling.
+
+**What is prop drilling?** <br/>
+Prop drilling means **passing data from a parent component through intermediate components to reach a deeply nested child.**
+
+Example:
+```js
+function App() {
+  const [user, setUser] = useState("Rahul");
+
+  return <Dashboard user={user} />;
+}
+
+function Dashboard({ user }) {
+  return <Profile user={user} />;
+}
+
+function Profile({ user }) {
+  return <h2>Welcome, {user}</h2>;
+}
+```
+Here, Dashboard doesn't actually need the user data. It only passes it to Profile. <br/>
+This can become difficult to maintain in large applications.
+
+Solution: **Use centralized state management such as Redux Toolkit.**
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 2. <b> What is Redux? </b> </summary>
+
+<br/>
+
+Redux is a state management library that provides a centralized store for application state.
+
+Instead of passing data through multiple components, components can access shared state from a common store.
+
+**Important Redux concepts**
+| Concept	 | Meaning                                       |
+|----------|-----------------------------------------------|
+| Store	   | Holds the global application state            |
+| Action	 | Describes what happened                       |
+| Reducer	 | Determines how state changes                  |
+| Dispatch | Sends an action to the store                  |
+| Selector | Reads data from the store                     |
+| Slice	   | Groups state, reducers, and generated actions |
+
+**Redux data flow**
+
+<img width="481" height="287" alt="image" src="https://github.com/user-attachments/assets/ffed55cd-bbd3-489d-99be-195dd768e1ec" />
+
+Let's understand the flow:
+1. User clicks a button.
+2. Component dispatches an action.
+3. Redux processes that action using a reducer.
+4. Store updates its state.
+5. Components subscribed to changed state receive updates and re-render.
+
+> Imp: **Redux follows a predictable, one-way data flow.**
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 3. <b> What is Redux Toolkit? </b> </summary>
+
+<br/>
+
+> Redux Toolkit (RTK) **is the official recommended way to write Redux logic.**
+
+Traditional Redux often required a lot of repetitive code, such as manually defining action types, action creators, and reducers.
+
+Redux Toolkit simplifies this.
+
+It provides:
+- `configureStore()`
+- `createSlice()`
+- `createAsyncThunk()`
+- Built-in Redux DevTools integration.
+- Immer integration for writing simpler immutable updates.
+
+> **Redux Toolkit is the recommended modern approach for writing Redux applications.**
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 4. <b> Install Redux Toolkit in React </b> </summary>
+
+<br/>
+
+Open VS Code terminal.
+
+Run:
+```bash
+npm install @reduxjs/toolkit react-redux
+```
+
+What are these packages?
+- `@reduxjs/toolkit`: Provides Redux Toolkit functionality.
+- `react-redux`: Connects Redux with React components.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 5. <b> Create First Redux Application - Counter Example </b> </summary>
+
+<br/>
+
+Let's create a simple counter using Redux Toolkit.
+
+**Step 1: Create the folder structure**
+
+```text
+src/
+│
+├── app/
+│   └── store.js
+│
+├── features/
+│   └── counter/
+│       └── counterSlice.js
+│
+├── App.jsx
+└── main.jsx
+```
+
+**Step 2: Create a Redux Slice**
+
+File: `src/features/counter/counterSlice.js`
+```js
+import { createSlice } from "@reduxjs/toolkit";
+
+const initialState = {
+  count: 0
+};
+
+const counterSlice = createSlice({
+  name: "counter",
+
+  initialState,
+
+  reducers: {
+    increment: (state) => {
+      state.count += 1;
+    },
+
+    decrement: (state) => {
+      state.count -= 1;
+    },
+
+    reset: (state) => {
+      state.count = 0;
+    }
+  }
+});
+
+export const { increment, decrement, reset } =
+  counterSlice.actions;
+
+export default counterSlice.reducer;
+```
+Let's understand this code.
+
+`createSlice()`
+
+Creates a slice containing:
+- Slice name.
+- Initial state.
+- Reducer functions.
+- Automatically generated action creators.
+
+`initialState`
+```js
+const initialState = {
+  count: 0
+};
+```
+This is the initial value of our counter.
+
+`reducers`
+```js
+increment: (state) => {
+  state.count += 1;
+}
+```
+This defines how the counter changes when the increment action is dispatched.
+
+We might wonder: Why are we directly modifying `state.count`? <br/>
+Redux Toolkit uses Immer internally to convert these draft-style mutations into safe immutable updates.
+
+**Step 3: Create the Redux Store**
+
+File: `src/app/store.js`
+```js
+import { configureStore } from "@reduxjs/toolkit";
+
+import counterReducer from "../features/counter/counterSlice";
+
+export const store = configureStore({
+  reducer: {
+    counter: counterReducer
+  }
+});
+```
+
+What is the Store? <br/>
+The Store holds your application's global Redux state.
+
+Here:
+```js
+reducer: {
+  counter: counterReducer
+}
+```
+We register the counter reducer under the `counter` key.
+
+Our global state will look like:
+```js
+{
+  counter: {
+    count: 0
+  }
+}
+```
+
+**Step 4: Provide the Store to React**
+
+File: `src/main.jsx`
+```jsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+
+import { Provider } from "react-redux";
+import { store } from "./app/store";
+
+import App from "./App";
+
+ReactDOM.createRoot(
+  document.getElementById("root")
+).render(
+  <Provider store={store}>
+    <App />
+  </Provider>
+);
+```
+What does Provider do? <br/>
+Provider makes the Redux store available to the React component tree.
+
+Without Provider, components outside a matching Redux context cannot use the store through React Redux hooks.
+
+**Step 5: Access Redux State in a Component**
+
+File: `src/App.jsx`
+```jsx
+import { useSelector, useDispatch } from "react-redux";
+
+import {
+  increment,
+  decrement,
+  reset
+} from "./features/counter/counterSlice";
+
+function App() {
+  const count = useSelector(
+    (state) => state.counter.count
+  );
+
+  const dispatch = useDispatch();
+
+  return (
+    <div>
+      <h1>Redux Counter</h1>
+
+      <h2>Count: {count}</h2>
+
+      <button onClick={() => dispatch(increment())}>
+        Increment
+      </button>
+
+      <button onClick={() => dispatch(decrement())}>
+        Decrement
+      </button>
+
+      <button onClick={() => dispatch(reset())}>
+        Reset
+      </button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+
+#### Understand the two important hooks
+
+**1. `useSelector()`**
+> Reads data from the Redux store.
+```js
+const count = useSelector(
+  (state) => state.counter.count
+);
+```
+Here:
+- `state` represents the global Redux state.
+- `state.counter` accesses our counter slice.
+- `state.counter.count` accesses the actual count.
+
+**2. `useDispatch()`**
+> Returns the dispatch function.
+```js
+const dispatch = useDispatch();
+```
+
+We use it to send actions:
+```js
+dispatch(increment());
+```
+This tells Redux to execute the increment reducer.
+
+**Expected browser Output**:
+
+<img width="572" height="133" alt="image" src="https://github.com/user-attachments/assets/247bdf71-007b-4a2f-8636-be22b7886c9e" />
+
+
+The demo above illustrates the counter behavior; the React code you create in VS Code uses the actual Redux store.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 6. <b> Redux Toolkit - Payload and Actions </b> </summary>
+
+<br/>
+
+So far, our actions increment and decrement the counter by one. <br/>
+What if we want to increment it by five? <br/>
+For that, we use payload.
+
+A payload is the data passed along with an action.
+
+Update `counterSlice.js`:
+```js
+import { createSlice } from "@reduxjs/toolkit";
+
+const counterSlice = createSlice({
+  name: "counter",
+
+  initialState: {
+    count: 0
+  },
+
+  reducers: {
+    incrementByAmount: (state, action) => {
+      state.count += action.payload;
+    }
+  }
+});
+
+export const { incrementByAmount } =
+  counterSlice.actions;
+
+export default counterSlice.reducer;
+```
+Now dispatch:
+```js
+dispatch(incrementByAmount(5));
+```
+The reducer receives:
+```js
+action.payload === 5
+```
+And the counter increases by five.
+
+Que: **What is the difference between an action and a payload?**
+- **Action** describes what happened.
+- **Payload** contains additional data associated with that action.
+
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 7. <b> Multiple Redux Slices </b> </summary>
+
+<br/>
+
+Real-world applications usually have multiple types of global state.
+
+For example:
+- Authentication state.
+- Cart state.
+- Product state.
+- User state.
+
+We can create separate slices for each feature.
+
+Example:
+```text
+features/
+│
+├── counter/
+│   └── counterSlice.js
+│
+├── auth/
+│   └── authSlice.js
+│
+└── cart/
+    └── cartSlice.js
+```
+
+Register them in one store:
+```js
+import { configureStore } from "@reduxjs/toolkit";
+
+import counterReducer from "../features/counter/counterSlice";
+import authReducer from "../features/auth/authSlice";
+import cartReducer from "../features/cart/cartSlice";
+
+export const store = configureStore({
+  reducer: {
+    counter: counterReducer,
+    auth: authReducer,
+    cart: cartReducer
+  }
+});
+```
+
+Our global state might look like:
+```js
+{
+  counter: {
+    count: 0
+  },
+
+  auth: {
+    isLoggedIn: false
+  },
+
+  cart: {
+    items: []
+  }
+}
+```
+Each slice manages its own part of the global state.
+
 
 
 
@@ -12958,10 +17281,141 @@ Q5. **What does `useNavigate` do?**
 <!-------------------------------->
 
 <details>
-  <summary> 3. <b>  </b> </summary>
+  <summary> 8. <b> Redux Toolkit - Asynchronous API Calls with <code>createAsyncThunk</code> </b> </summary>
 
 <br/>
 
+Suppose we need to fetch users from a backend API.
+
+An API request can have three main states:
+1. **`Loading`** - request is in progress.
+2. **`Success`** - data is received.
+3. **`Error`** - request failed.
+
+Redux Toolkit provides `createAsyncThunk()` for creating asynchronous actions.
+
+**Step 1: Create `userSlice.js`**
+
+```js
+import {
+  createSlice,
+  createAsyncThunk
+} from "@reduxjs/toolkit";
+
+export const fetchUsers = createAsyncThunk(
+  "users/fetchUsers",
+
+  async () => {
+    const response = await fetch(
+      "https://jsonplaceholder.typicode.com/users"
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch users");
+    }
+
+    return await response.json();
+  }
+);
+
+const userSlice = createSlice({
+  name: "users",
+
+  initialState: {
+    users: [],
+    loading: false,
+    error: null
+  },
+
+  reducers: {},
+
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchUsers.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+
+      .addCase(fetchUsers.fulfilled, (state, action) => {
+        state.loading = false;
+        state.users = action.payload;
+      })
+
+      .addCase(fetchUsers.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message;
+      });
+  }
+});
+
+export default userSlice.reducer;
+```
+Understand the three async states
+| Action	    | When it happens	What we do             |
+|-------------|----------------------------------------|
+| `pending`	  | Request starts	Set loading to true    |
+| `fulfilled`	| Request succeeds	Store received users |
+| `rejected`	| Request fails	Store error message      |
+
+**Step 2: Register the reducer in `store.js`**
+
+```js
+import { configureStore } from "@reduxjs/toolkit";
+
+import userReducer from "../features/users/userSlice";
+
+export const store = configureStore({
+  reducer: {
+    users: userReducer
+  }
+});
+```
+
+**Step 3: Use the API action in `Users.jsx`**
+
+```js
+import { useEffect } from "react";
+
+import { useSelector, useDispatch } from "react-redux";
+
+import { fetchUsers } from "../features/users/userSlice";
+
+function Users() {
+  const dispatch = useDispatch();
+
+  const { users, loading, error } = useSelector(
+    (state) => state.users
+  );
+
+  useEffect(() => {
+    dispatch(fetchUsers());
+  }, [dispatch]);
+
+  if (loading) {
+    return <h2>Loading users...</h2>;
+  }
+
+  if (error) {
+    return <h2>Error: {error}</h2>;
+  }
+
+  return (
+    <div>
+      <h1>Users List</h1>
+
+      {users.map((user) => (
+        <p key={user.id}>{user.name}</p>
+      ))}
+    </div>
+  );
+}
+
+export default Users;
+```
+
+How does this work?
+
+<img width="663" height="360" alt="image" src="https://github.com/user-attachments/assets/e4cf2b59-3f9b-4530-8d88-e20f8c6b345b" />
 
 
 ---
@@ -12969,10 +17423,24 @@ Q5. **What does `useNavigate` do?**
 <!-------------------------------->
 
 <details>
-  <summary> 4. <b>  </b> </summary>
+  <summary> 9. <b> Redux vs Context API vs useReducer </b> </summary>
 
 <br/>
 
+| Feature	            | useState	                 |  Context API	             | useReducer	        |Redux Toolkit|
+|---------------------|----------------------------|---------------------------|--------------------|-------------|
+| Local state	        | Yes	                       | Possible	                  | Yes	              | Possible    |
+| Shared state	      | Limited	                   | Yes	                      | With Context	    | Yes         |
+| Central store	      | No	No                     | built-in store	            | No built-in store	| Yes         |
+| Complex state logic	| Limited	                   | Depends on design	        | Good 	            | Good        |
+| DevTools support    | No built-in Redux DevTools | No built-in Redux DevTools	| No built-in Redux DevTools | Yes|
+| Async workflow	    | Effects / other tools	     | Effects / other tools	    | Effects / other tools	| `createAsyncThunk` etc. |
+
+**When should you use Redux Toolkit?** <br/>
+Use it when an application has complex shared state, multiple features need access to the same data, or centralized state management and debugging are valuable.
+
+Not every React application needs Redux. <br/>
+For simple applications, useState and Context may be enough.
 
 
 ---
@@ -12980,10 +17448,991 @@ Q5. **What does `useNavigate` do?**
 <!-------------------------------->
 
 <details>
-  <summary> 5. <b>  </b> </summary>
+  <summary> 10. <b> Imp Redux Questions Answers </b> </summary>
 
 <br/>
 
+Q1. **What is Redux?** <br/>
+Ans: Redux is a predictable state management library that stores application-wide state in a centralized store.
+
+Q2. **What is Redux Toolkit?** <br/>
+Ans: Redux Toolkit is the official recommended approach for writing Redux logic with less boilerplate.
+
+Q3. **What is a Redux Store?** <br/>
+Ans: A store holds the global application state.
+
+Q4. **What is a Reducer?** <br/>
+Ans: A reducer determines the next state based on the current state and an action.
+
+Q5. **What is Dispatch?** <br/>
+Ans: Dispatch sends an action to the Redux store.
+
+Q6. **What is `useSelector`?** <br/>
+Ans: `useSelector` reads selected state from the Redux store.
+
+Q7. **What is `useDispatch`?** <br/>
+Ans: `useDispatch` returns the function used to dispatch Redux actions.
+
+Q8. **What is `createSlice`?** <br/>
+Ans: `createSlice` generates action creators and a reducer from a slice name, initial state, and reducer functions.
+
+Q9. **What is `createAsyncThunk`?** <br/>
+Ans: It generates lifecycle actions for asynchronous operations, such as API calls: **`pending`, `fulfilled`, and `rejected`**.
+
+Q10. **What is the difference between Redux and Redux Toolkit?** <br/>
+Ans: Redux is the state management library; Redux Toolkit is the recommended set of tools that simplifies writing Redux applications.
+
+---
+</details>
+<!-------------------------------->
+
+<details>
+  <summary> 11. <b> Coding Practice </b> </summary>
+
+<details>
+  <summary> Before-hand </summary>
+
+We'll use the same Vite + React + Redux Toolkit project throughout, so we can practise these examples in VS Code.
+
+**Project structure**
+
+```text
+src/
+│
+├── app/
+│   └── store.js
+│
+├── features/
+│   ├── counter/
+│   │   └── counterSlice.js
+│   ├── student/
+│   │   └── studentSlice.js
+│   ├── cart/
+│   │   └── cartSlice.js
+│   ├── auth/
+│   │   └── authSlice.js
+│   └── users/
+│       └── userSlice.js
+│
+├── App.jsx
+└── main.jsx
+```
+
+Install the required packages if we haven't already:
+```bash
+npm install @reduxjs/toolkit react-redux
+```
+
+Each exercise below is a separate example. We can add its reducer to the store and render its component to practise it independently.
+
+</details>
+
+#### Exercise 1 - Redux Counter
+
+Create a Redux counter with:
+- Increment
+- Decrement
+- Reset
+- Increment by a custom amount
+
+Use `createSlice`, `configureStore`, `Provider`, `useSelector`, and `useDispatch`.
+
+<details>
+  <summary> Solution </summary>
+
+**Step 1: Create `counterSlice.js`**
+
+`src/features/counter/counterSlice.js`
+```js
+import { createSlice } from "@reduxjs/toolkit";
+
+const counterSlice = createSlice({
+  name: "counter",
+
+  initialState: {
+    count: 0
+  },
+
+  reducers: {
+    increment: (state) => {
+      state.count += 1;
+    },
+
+    decrement: (state) => {
+      state.count -= 1;
+    },
+
+    reset: (state) => {
+      state.count = 0;
+    },
+
+    incrementByAmount: (state, action) => {
+      state.count += action.payload;
+    }
+  }
+});
+
+export const {
+  increment,
+  decrement,
+  reset,
+  incrementByAmount
+} = counterSlice.actions;
+
+export default counterSlice.reducer;
+```
+
+**Step 2: Create `store.js`**
+
+`src/app/store.js`
+```js
+import { configureStore } from "@reduxjs/toolkit";
+
+import counterReducer from "../features/counter/counterSlice";
+
+export const store = configureStore({
+  reducer: {
+    counter: counterReducer
+  }
+});
+```
+
+**Step 3: Connect Provider in `main.jsx`**
+
+```js
+import React from "react";
+import ReactDOM from "react-dom/client";
+
+import { Provider } from "react-redux";
+import { store } from "./app/store";
+
+import App from "./App";
+
+ReactDOM.createRoot(
+  document.getElementById("root")
+).render(
+  <Provider store={store}>
+    <App />
+  </Provider>
+);
+```
+
+**Step 4: Create `Counter.jsx`**
+
+```js
+import { useSelector, useDispatch } from "react-redux";
+
+import {
+  increment,
+  decrement,
+  reset,
+  incrementByAmount
+} from "./features/counter/counterSlice";
+
+function Counter() {
+  const count = useSelector(
+    (state) => state.counter.count
+  );
+
+  const dispatch = useDispatch();
+
+  return (
+    <div>
+      <h1>Redux Counter</h1>
+
+      <h2>Count: {count}</h2>
+
+      <button onClick={() => dispatch(increment())}>
+        Increment
+      </button>
+
+      <button onClick={() => dispatch(decrement())}>
+        Decrement
+      </button>
+
+      <button onClick={() => dispatch(reset())}>
+        Reset
+      </button>
+
+      <button
+        onClick={() => dispatch(incrementByAmount(5))}
+      >
+        Increment by 5
+      </button>
+    </div>
+  );
+}
+
+export default Counter;
+```
+
+Render it from `App.jsx`:
+```js
+import Counter from "./Counter";
+
+function App() {
+  return <Counter />;
+}
+
+export default App;
+```
+
+How it works? <br/>
+Suppose the initial count is 0.
+| Action	       | Count |
+|----------------|-------|
+| Initial	       | 0     |
+| Increment	     | 1     |
+| Increment	     | 2     |
+| Decrement	     | 1     |
+| Increment by 5 | 6     |
+| Reset	         | 0     |
+
+Important concept:
+```js
+dispatch(incrementByAmount(5));
+```
+Here, `5` becomes `action.payload` inside the reducer.
+
+
+</details>
+
+---
+#### Exercise 2 - Student Management
+
+Create a student slice with:
+```js
+{
+  name: "Rahul",
+  age: 22,
+  course: "Computer Science"
+}
+```
+Implement actions to:
+- Change name.
+- Change age.
+- Change course.
+- Reset student details.
+
+<details>
+  <summary> Solution </summary>
+
+**Step 1: Create `studentSlice.js`**
+
+`src/features/student/studentSlice.js`
+```js
+import { createSlice } from "@reduxjs/toolkit";
+
+const initialState = {
+  name: "Rahul",
+  age: 22,
+  course: "Computer Science"
+};
+
+const studentSlice = createSlice({
+  name: "student",
+
+  initialState,
+
+  reducers: {
+    updateName: (state, action) => {
+      state.name = action.payload;
+    },
+
+    updateAge: (state, action) => {
+      state.age = action.payload;
+    },
+
+    updateCourse: (state, action) => {
+      state.course = action.payload;
+    },
+
+    resetStudent: () => {
+      return initialState;
+    }
+  }
+});
+
+export const {
+  updateName,
+  updateAge,
+  updateCourse,
+  resetStudent
+} = studentSlice.actions;
+
+export default studentSlice.reducer;
+```
+
+**Step 2: Register the reducer**
+
+Add it to `src/app/store.js`:
+```js
+import { configureStore } from "@reduxjs/toolkit";
+
+import studentReducer from "../features/student/studentSlice";
+
+export const store = configureStore({
+  reducer: {
+    student: studentReducer
+  }
+});
+```
+If we're practising multiple exercises in the same application, retain the other reducer entries too.
+
+**Step 3: Create `Student.jsx`**
+
+```jsx
+import { useSelector, useDispatch } from "react-redux";
+
+import {
+  updateName,
+  updateAge,
+  updateCourse,
+  resetStudent
+} from "./features/student/studentSlice";
+
+function Student() {
+  const student = useSelector(
+    (state) => state.student
+  );
+
+  const dispatch = useDispatch();
+
+  return (
+    <div>
+      <h1>Student Management</h1>
+
+      <h2>Name: {student.name}</h2>
+      <h2>Age: {student.age}</h2>
+      <h2>Course: {student.course}</h2>
+
+      <button
+        onClick={() => dispatch(updateName("Amit"))}
+      >
+        Change Name
+      </button>
+
+      <button
+        onClick={() => dispatch(updateAge(25))}
+      >
+        Change Age
+      </button>
+
+      <button
+        onClick={() =>
+          dispatch(updateCourse("Data Science"))
+        }
+      >
+        Change Course
+      </button>
+
+      <button onClick={() => dispatch(resetStudent())}>
+        Reset
+      </button>
+    </div>
+  );
+}
+
+export default Student;
+```
+
+Expected behavior:
+
+<img width="500" height="200" alt="image" src="https://github.com/user-attachments/assets/3d50d917-1532-433b-b1ce-308b8c01beba" />
+
+What did we learn?
+- `action.payload` carries the new student information.
+- Each reducer updates a particular field.
+- `resetStudent()` restores the original state.
+
+
+</details>
+
+---
+#### Exercise 3 - Shopping Cart with Redux Toolkit
+
+Create a cart slice that supports:
+- Add product.
+- Remove product.
+- Increase quantity.
+- Decrease quantity.
+- Calculate total price.
+
+Example product:
+```js
+{
+  id: 1,
+  name: "Laptop",
+  price: 50000,
+  quantity: 1
+}
+```
+
+<details>
+  <summary> Solution </summary>
+
+**Step 1: Create `cartSlice.js`**
+
+`src/features/cart/cartSlice.js`
+```js
+import { createSlice } from "@reduxjs/toolkit";
+
+const initialState = {
+  items: []
+};
+
+const cartSlice = createSlice({
+  name: "cart",
+
+  initialState,
+
+  reducers: {
+    addProduct: (state, action) => {
+      const existingProduct = state.items.find(
+        (item) => item.id === action.payload.id
+      );
+
+      if (existingProduct) {
+        existingProduct.quantity += 1;
+      } else {
+        state.items.push({
+          ...action.payload,
+          quantity: 1
+        });
+      }
+    },
+
+    removeProduct: (state, action) => {
+      state.items = state.items.filter(
+        (item) => item.id !== action.payload
+      );
+    },
+
+    increaseQuantity: (state, action) => {
+      const product = state.items.find(
+        (item) => item.id === action.payload
+      );
+
+      if (product) {
+        product.quantity += 1;
+      }
+    },
+
+    decreaseQuantity: (state, action) => {
+      const product = state.items.find(
+        (item) => item.id === action.payload
+      );
+
+      if (product && product.quantity > 1) {
+        product.quantity -= 1;
+      }
+    }
+  }
+});
+
+export const {
+  addProduct,
+  removeProduct,
+  increaseQuantity,
+  decreaseQuantity
+} = cartSlice.actions;
+
+export default cartSlice.reducer;
+```
+
+**Step 2: Register cartReducer**
+
+Add it to `store.js`:
+```js
+import cartReducer from "../features/cart/cartSlice";
+
+export const store = configureStore({
+  reducer: {
+    cart: cartReducer
+  }
+});
+```
+Keep the other reducers registered if we're combining all exercises.
+
+**Step 3: Create `Cart.jsx`**
+
+```jsx
+import { useSelector, useDispatch } from "react-redux";
+
+import {
+  addProduct,
+  removeProduct,
+  increaseQuantity,
+  decreaseQuantity
+} from "./features/cart/cartSlice";
+
+function Cart() {
+  const items = useSelector(
+    (state) => state.cart.items
+  );
+
+  const dispatch = useDispatch();
+
+  const totalPrice = items.reduce(
+    (total, item) =>
+      total + item.price * item.quantity,
+    0
+  );
+
+  const laptop = {
+    id: 1,
+    name: "Laptop",
+    price: 50000
+  };
+
+  const mobile = {
+    id: 2,
+    name: "Mobile",
+    price: 20000
+  };
+
+  return (
+    <div>
+      <h1>Shopping Cart</h1>
+
+      <button onClick={() => dispatch(addProduct(laptop))}>
+        Add Laptop
+      </button>
+
+      <button onClick={() => dispatch(addProduct(mobile))}>
+        Add Mobile
+      </button>
+
+      <h2>Cart Items</h2>
+
+      {items.map((item) => (
+        <div key={item.id}>
+          <h3>{item.name}</h3>
+
+          <p>Price: ₹{item.price}</p>
+
+          <p>Quantity: {item.quantity}</p>
+
+          <button
+            onClick={() =>
+              dispatch(increaseQuantity(item.id))
+            }
+          >
+            +
+          </button>
+
+          <button
+            onClick={() =>
+              dispatch(decreaseQuantity(item.id))
+            }
+          >
+            -
+          </button>
+
+          <button
+            onClick={() =>
+              dispatch(removeProduct(item.id))
+            }
+          >
+            Remove
+          </button>
+        </div>
+      ))}
+
+      <h2>Total: ₹{totalPrice}</h2>
+    </div>
+  );
+}
+
+export default Cart;
+```
+Let's understand the important logic
+
+Adding a product:
+```js
+const existingProduct = state.items.find(
+  (item) => item.id === action.payload.id
+);
+```
+This checks whether the product already exists.
+- If it exists, increase its quantity.
+- Otherwise, add it with quantity 1.
+
+Calculating the total:
+```js
+const totalPrice = items.reduce(
+  (total, item) =>
+    total + item.price * item.quantity,
+  0
+);
+```
+We multiply each product's price by its quantity and add all the results.
+
+Example calculation
+
+Suppose the cart contains:
+| Product	| Price	  | Quantity | Subtotal  |
+|---------|---------|----------|-----------|
+| Laptop	| ₹50,000	| 2	       | ₹1,00,000 |
+| Mobile	| ₹20,000	| 1	       | ₹20,000   |
+
+```
+Total cart value
+₹1,20,000
+₹50,000 × 2 + ₹20,000 × 1
+```
+
+> **Redux Toolkit can manage complex shared data such as shopping cart items, quantities, and product operations.**
+
+</details>
+
+---
+#### Exercise 4 - Authentication with Redux Toolkit
+
+Create an authentication slice with:
+- Login.
+- Logout.
+- Store the user's name.
+- Display the logged-in user's name.
+
+<details>
+  <summary> Solution </summary>
+
+**Step 1: Create `authSlice.js`**
+
+`src/features/auth/authSlice.js`
+```js
+import { createSlice } from "@reduxjs/toolkit";
+
+const initialState = {
+  isLoggedIn: false,
+  user: null
+};
+
+const authSlice = createSlice({
+  name: "auth",
+
+  initialState,
+
+  reducers: {
+    login: (state, action) => {
+      state.isLoggedIn = true;
+      state.user = action.payload;
+    },
+
+    logout: (state) => {
+      state.isLoggedIn = false;
+      state.user = null;
+    }
+  }
+});
+
+export const { login, logout } = authSlice.actions;
+
+export default authSlice.reducer;
+```
+
+**Step 2: Register `authReducer`**
+
+```js
+import authReducer from "../features/auth/authSlice";
+
+export const store = configureStore({
+  reducer: {
+    auth: authReducer
+  }
+});
+```
+
+**Step 3: Create `Auth.jsx`**
+
+```jsx
+import { useSelector, useDispatch } from "react-redux";
+
+import {
+  login,
+  logout
+} from "./features/auth/authSlice";
+
+function Auth() {
+  const { isLoggedIn, user } = useSelector(
+    (state) => state.auth
+  );
+
+  const dispatch = useDispatch();
+
+  return (
+    <div>
+      <h1>Authentication</h1>
+
+      {isLoggedIn ? (
+        <>
+          <h2>Welcome, {user.name}!</h2>
+
+          <button onClick={() => dispatch(logout())}>
+            Logout
+          </button>
+        </>
+      ) : (
+        <>
+          <h2>Please Login</h2>
+
+          <button
+            onClick={() =>
+              dispatch(login({ name: "Rahul" }))
+            }
+          >
+            Login
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default Auth;
+```
+
+**Expected behavior**
+
+<img width="671" height="102" alt="image" src="https://github.com/user-attachments/assets/736a9ee6-e433-4ba4-8568-ae9c8019cf07" />
+
+Important concepts:
+- `isLoggedIn` determines the authentication UI.
+- `user` stores the user's information.
+- `login()` updates both values.
+- `logout()` clears both values.
+
+Que: **Why do we use Redux for authentication state?** <br/>
+Because multiple components, such as Navbar, Profile, and Protected Routes, may need access to the current user's authentication status.
+
+</details>
+
+---
+#### Exercise 5 - Fetch API using `createAsyncThunk`
+
+Fetch users from: `https://jsonplaceholder.typicode.com/users`
+
+Implement:
+- Loading state.
+- Success state.
+- Error state.
+- Display user names.
+
+<details>
+  <summary> Solution </summary>
+
+**Step 1: Create `userSlice.js`**
+
+`src/features/users/userSlice.js`
+```js
+import {
+  createSlice,
+  createAsyncThunk
+} from "@reduxjs/toolkit";
+
+// Async action
+export const fetchUsers = createAsyncThunk(
+  "users/fetchUsers",
+
+  async (_, thunkAPI) => {
+    try {
+      const response = await fetch(
+        "https://jsonplaceholder.typicode.com/users"
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch users");
+      }
+
+      return await response.json();
+
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.message);
+    }
+  }
+);
+
+const userSlice = createSlice({
+  name: "users",
+
+  initialState: {
+    users: [],
+    loading: false,
+    error: null
+  },
+
+  reducers: {},
+
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchUsers.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+
+      .addCase(fetchUsers.fulfilled, (state, action) => {
+        state.loading = false;
+        state.users = action.payload;
+      })
+
+      .addCase(fetchUsers.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      });
+  }
+});
+
+export default userSlice.reducer;
+```
+
+**Step 2: Register `userReducer`**
+
+`src/app/store.js`
+```js
+import { configureStore } from "@reduxjs/toolkit";
+
+import userReducer from "../features/users/userSlice";
+
+export const store = configureStore({
+  reducer: {
+    users: userReducer
+  }
+});
+```
+
+**Step 3: Create `Users.jsx`**
+
+`src/features/users/Users.jsx`
+```jsx
+import { useEffect } from "react";
+
+import {
+  useSelector,
+  useDispatch
+} from "react-redux";
+
+import { fetchUsers } from "./userSlice";
+
+function Users() {
+  const dispatch = useDispatch();
+
+  const { users, loading, error } = useSelector(
+    (state) => state.users
+  );
+
+  useEffect(() => {
+    dispatch(fetchUsers());
+  }, [dispatch]);
+
+  if (loading) {
+    return <h2>Loading users...</h2>;
+  }
+
+  if (error) {
+    return <h2>Error: {error}</h2>;
+  }
+
+  return (
+    <div>
+      <h1>Users List</h1>
+
+      {users.map((user) => (
+        <div key={user.id}>
+          <h3>{user.name}</h3>
+          <p>{user.email}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default Users;
+```
+
+**Step 4: Render Users in `App.jsx`**
+
+```jsx
+import Users from "./features/users/Users";
+
+function App() {
+  return <Users />;
+}
+
+export default App;
+```
+
+Let's understand the three important states
+| Action	               | What happens            |
+|------------------------|-------------------------|
+| `fetchUsers.pending`	 | Loading becomes true    |
+| `fetchUsers.fulfilled` | Users are stored        |
+| `fetchUsers.rejected`	 | Error message is stored |
+
+Expected browser output: A list of users with names and email addresses from the API.
+
+
+**What is the difference between `reducers` and `extraReducers`?**
+| `reducers`                               | `extraReducers`                          |
+|------------------------------------------|------------------------------------------|
+| Handles actions defined inside the slice | Handles actions defined elsewhere        |
+| Generates action creators automatically	 | Does not generate action creators        |
+| Useful for regular state updates	       | Useful for async thunk lifecycle actions |
+
+For API requests, `extraReducers` commonly handles `pending`, `fulfilled`, and `rejected`.
+
+
+</details>
+
+
+---
+#### Exercise 6 - Predict the Output
+
+Consider this reducer:
+```js
+increment: (state) => {
+  state.count += 1;
+},
+
+decrement: (state) => {
+  state.count -= 2;
+}
+```
+
+Initial state:
+```js
+{ count: 5 }
+```
+
+Actions dispatched:
+```js
+dispatch(increment());
+dispatch(increment());
+dispatch(decrement());
+```
+
+What will be the final count?
+
+<details>
+  <summary> Solution </summary>
+
+Step-by-step execution
+| Step	      | Action	  | Calculation | Count |
+|-------------|-----------|-------------|-------|
+| Initial	    | —	        | —	          | 5     |
+| 1	          | increment	| 5 + 1	      | 6     |
+| 2	          | increment	| 6 + 1	      | 7     |
+| 3	          | decrement	| 7 - 2	      | 5     |
+
+```
+Correct answer: 5
+
+Final count = 5.
+```
+Why? <br/>
+Each dispatched action is processed by the reducer, and the next action works with the updated state.
+
+</details>
 
 
 ---
@@ -12991,67 +18440,3697 @@ Q5. **What does `useNavigate` do?**
 <!-------------------------------->
 
 <details>
-  <summary> 6. <b>  </b> </summary>
+  <summary> 12. <b> Quiz: State Management with Redux Toolkit. </b> </summary>
 
 <br/>
 
+Q1. **What is Redux primarily used for**?
+- [ ] A. Styling
+- [x] B. **Global state management**
+- [ ] C. Routing
+- [ ] D. Database management
 
+> **Redux centralizes application state.**
+
+Q2. **Which function creates a Redux store in Redux Toolkit**?
+- [ ] A. `createSlice`
+- [ ] B. `useSelector`
+- [x] C. **`configureStore`**
+- [ ] D. `useDispatch`
+
+> **`configureStore` creates and configures the Redux store.**
+
+Q3. **Which function creates a Redux slice**?
+- [x] A. **`createSlice`**
+- [ ] B. `createStore`
+- [ ] C. `createContext`
+- [ ] D. `useReducer`
+
+> ***`createSlice` creates reducer logic and action creators.***
+
+Q4. **Which hook reads data from the Redux store**?
+- [ ] A. `useDispatch`
+- [x] B. **`useSelector`**
+- [ ] C. `useState`
+- [ ] D. `useEffect`
+
+> ***`useSelector` selects data from the Redux store.***
+
+Q5. **Which hook dispatches Redux actions**?
+- [ ] A. `useSelector`
+- [ ] B. `useMemo`
+- [x] C. **`useDispatch`**
+- [ ] D. `useRef`
+
+> ***`useDispatch` provides the dispatch function.***
+
+Q6. **What does an action payload contain**?
+- [x] A. **Additional action data**
+- [ ] B. CSS styles
+- [ ] C. HTML markup
+- [ ] D. The store itself
+
+> ***Payload carries data associated with an action.***
+
+Q7. **Which function is commonly used for async Redux operations**?
+- [ ] A. `createSlice`
+- [x] B. **`createAsyncThunk`**
+- [ ] C. `configureStore`
+- [ ] D. `createContext`
+
+> ***`createAsyncThunk` handles async work and generates lifecycle actions.***
+
+Q8. **Which lifecycle action means an async request has started**?
+- [ ] A. `fulfilled`
+- [ ] B. `rejected`
+- [x] C. **`pending`**
+- [ ] D. completed
+
+> ***`pending` is dispatched when the async operation starts.***
+
+Q9. **Which library connects Redux to React**?
+- [ ] A. React Router
+- [ ] B. Axios
+- [x] C. **React Redux**
+- [ ] D. React DOM
+
+> ***React Redux provides Provider and hooks such as `useSelector` and `useDispatch`***.
+
+Q10. **Does every React application need Redux?**
+- [ ] A. Yes, always
+- [x] B. **No, it depends on application needs**
+- [ ] C. Only small apps
+- [ ] D. Only apps using CSS
+
+> ***Local state and Context may be sufficient for simpler applications.***
+
+
+Important concepts:
+ 
+Que: What is a Store?	<br/>
+Ans: Holds global state
+
+Que: What is a Slice?	<br/>
+Ans: Groups reducers, state and actions
+
+Que: What is an Action?	<br/>
+Ans: Describes what happened
+
+Que: What is Payload?	<br/>
+Ans: Data carried by an action
+
+Que: What is Dispatch?	<br/>
+Ans: Sends an action to the store
+
+Que: What is `useSelector`?	<br/>
+Ans: Reads store data
+
+Que: What is `useDispatch`?	<br/>
+Ans: Dispatches actions
+
+Que: What is `createAsyncThunk`?	<br/>
+Ans: Handles asynchronous operations
+
+Que: What is `extraReducers`?	<br/>
+Ans: Handles externally defined actions
+
+Que: What is Provider?	<br/>
+Ans: Makes the Redux store available to React components
+
+</details>
+<!-------------------------------->
+
+---
+
+### 19. Redux Toolkit Advanced Concepts: RTK Query, API Caching, Mutations, and Optimistic Updates.
+
+<details>
+  <summary> Contents </summary>
+
+We learned Redux Toolkit using `createSlice`, `configureStore`, and `createAsyncThunk`.
+
+Now we'll learn RTK Query, a Redux Toolkit feature that makes API data fetching and caching much easier.
+
+This is an important topic because real-world React applications frequently fetch, update, and cache server data.
+
+</details>
+
+<details>
+  <summary> 1. <b> What is RTK Query? </b> </summary>
+
+<br/>
+
+> RTK Query is **a data-fetching and caching tool included in Redux Toolkit**.
+
+It helps us:
+- Fetch data from APIs.
+- Manage loading and error states.
+- Cache API responses.
+- Avoid unnecessary duplicate API requests.
+- Add, update, and delete server data.
+- Automatically refetch data when cached information becomes outdated.
+
+**Without RTK Query**: We often write `useEffect`, `useState`, loading logic, error handling, and API calls ourself.
+
+**With RTK Query**: We define API endpoints once and use automatically generated React hooks.
 
 ---
 </details>
 <!-------------------------------->
 
 <details>
-  <summary> 7. <b>  </b> </summary>
+  <summary> 2. <b> RTK Query vs <code>createAsyncThunk</code> </b> </summary>
 
 <br/>
 
+| Feature	              | `createAsyncThunk`	     | RTK Query                   |
+|-----------------------|--------------------------|-----------------------------|
+| Main purpose	        | Handle async actions	   | Fetch and cache API data    |
+| Loading state	        | Manage manually in slice | Built in                    |
+| Error handling	      | Manage in reducers	     | Built in                    |
+| API caching	          | Manual                   | Built in                    |
+| Automatic refetch	    | Manual	                 | Supported                   |
+| Generated React hooks	| No	                     | Yes, with React integration |
 
+> `createAsyncThunk` is useful for custom asynchronous workflows, while RTK Query is designed specifically for fetching, caching, and synchronizing server data.
+
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 3. <b> Important RTK Query concepts </b> </summary>
+
+<br/>
+
+- `createApi`: Defines an API service.
+- `fetchBaseQuery`: A lightweight wrapper around Fetch API.
+- `reducerPath`: The key under which API state is stored in Redux.
+- `baseQuery`: Defines the common API request mechanism.
+- `endpoints`: Defines API operations.
+- `builder.query`: Used to retrieve data.
+- `builder.mutation`: Used to create, update, or delete data.
+- `providesTags` and `invalidatesTags`: Help manage cache updates.
+
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 4. <b> Setting up RTK Query in a React project </b> </summary>
+
+<br/>
+
+We'll use the same **Vite + React + Redux Toolkit setup**
+
+Install the required packages if they aren't already installed:
+```bash
+npm install @reduxjs/toolkit react-redux
+```
+
+Suggested folder structure:
+```text
+src/
+├── app/
+│   └── store.js
+├── services/
+│   └── userApi.js
+├── components/
+│   └── Users.jsx
+├── App.jsx
+└── main.jsx
+```
+
+**Step 1: Create the API using `createApi`**
+
+File: `src/services/userApi.js`
+```js
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+
+export const userApi = createApi({
+  reducerPath: "userApi",
+
+  baseQuery: fetchBaseQuery({
+    baseUrl: "https://jsonplaceholder.typicode.com/",
+  }),
+
+  endpoints: (builder) => ({
+    getUsers: builder.query({
+      query: () => "users",
+    }),
+  }),
+});
+
+export const { useGetUsersQuery } = userApi;
+```
+Let's understand the important parts:
+
+`createApi()`
+> Creates an API service containing all your API endpoints.
+
+`reducerPath`
+> Defines the name of the API reducer inside the Redux store.
+
+`fetchBaseQuery()`
+> Provides a simple way to make HTTP requests. Here, we define the common API base URL.
+
+`endpoints`
+> Contains the API operations.
+
+`builder.query()`
+> Defines an endpoint for retrieving data.
+
+`useGetUsersQuery()`
+> This hook is automatically generated by RTK Query. </br>
+> We don't need to write our own `useEffect` or loading state for this request.
+
+
+**Step 2: Configure the Redux store**
+
+File: `src/app/store.js`
+```js
+import { configureStore } from "@reduxjs/toolkit";
+import { userApi } from "../services/userApi";
+
+export const store = configureStore({
+  reducer: {
+    [userApi.reducerPath]: userApi.reducer,
+  },
+
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(userApi.middleware),
+});
+```
+Two important things happen here:
+1. `userApi.reducer` stores API-related state and cached responses in Redux.
+2. `userApi.middleware` handles important RTK Query behavior, including caching, subscriptions, and cache invalidation.
+
+> Registering the API reducer alone is not enough. We should also add its middleware to the Redux store.
+
+**Step 3: Wrap our application with Provider**
+
+File: `src/main.jsx`
+```jsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { Provider } from "react-redux";
+
+import App from "./App";
+import { store } from "./app/store";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <Provider store={store}>
+    <App />
+  </Provider>
+);
+```
+
+
+**Step 4: Fetch users using the generated hook**
+
+File: `src/components/Users.jsx`
+```jsx
+import { useGetUsersQuery } from "../services/userApi";
+
+function Users() {
+  const {
+    data: users,
+    error,
+    isLoading,
+    isFetching,
+  } = useGetUsersQuery();
+
+  if (isLoading) {
+    return <h2>Loading users...</h2>;
+  }
+
+  if (error) {
+    return <h2>Something went wrong!</h2>;
+  }
+
+  return (
+    <div>
+      <h2>User List</h2>
+
+      {isFetching && <p>Refreshing data...</p>}
+
+      {users?.map((user) => (
+        <p key={user.id}>
+          {user.name} - {user.email}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+export default Users;
+```
+
+File: `src/App.jsx`
+```jsx
+import Users from "./components/Users";
+
+function App() {
+  return (
+    <div>
+      <h1>RTK Query Example</h1>
+      <Users />
+    </div>
+  );
+}
+
+export default App;
+```
+
+**How does this work?**
+
+<img width="572" height="305" alt="image" src="https://github.com/user-attachments/assets/eab97679-385e-4706-bedc-6a91604ce8e8" />
+
+The component receives the data and automatically updates when the query state changes.
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 5. <b> Understanding RTK Query loading and error states </b> </summary>
+
+<br/>
+
+Some important properties returned by query hooks:
+| Property	   | Meaning                          |
+|--------------|----------------------------------|
+| `data`	     | Latest successful response       |
+| `error`	     | Error information                |
+| `isLoading`	 | First request is loading         |
+| `isFetching` | A request is currently running   |
+| `isSuccess`	 | Request completed successfully   |
+| `isError`	   | Request failed                   |
+| `refetch`	   | Manually requests the data again |
+
+Important difference:
+- `isLoading` generally indicates the initial loading state when no data is available yet.
+- `isFetching` indicates that a request is in progress, including background refetches where previous data may still be available.
+
+
+We can manually refresh:
+```js
+const { data, refetch } = useGetUsersQuery();
+
+return (
+  <button onClick={refetch}>
+    Refresh Users
+  </button>
+);
+```
+
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 6. <b> Query vs Mutation </b> </summary>
+
+<br/>
+
+> **Query**: Used to retrieve data from the server.
+
+> **Mutation**: Used to change server data.
+
+
+| Operation	   | HTTP method | RTK Query          |
+|--------------|-------------|--------------------|
+| Get users	   | GET	       | `builder.query`    |
+| Get one user | GET	       | `builder.query`    |
+| Add user	   | POST	       | `builder.mutation` |
+| Update user	 | PUT/PATCH	 | `builder.mutation` |
+| Delete user	 | DELETE	     | `builder.mutation` |
+
+Example: **Add a user using a mutation**
+
+Update `userApi.js`:
+```js
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+
+export const userApi = createApi({
+  reducerPath: "userApi",
+
+  baseQuery: fetchBaseQuery({
+    baseUrl: "https://jsonplaceholder.typicode.com/",
+  }),
+
+  endpoints: (builder) => ({
+    getUsers: builder.query({
+      query: () => "users",
+    }),
+
+    addUser: builder.mutation({
+      query: (newUser) => ({
+        url: "users",
+        method: "POST",
+        body: newUser,
+      }),
+    }),
+  }),
+});
+
+export const {
+  useGetUsersQuery,
+  useAddUserMutation,
+} = userApi;
+```
+
+Now use the generated mutation hook:
+
+File: `src/components/AddUser.jsx`
+```jsx
+import { useState } from "react";
+import { useAddUserMutation } from "../services/userApi";
+
+function AddUser() {
+  const [name, setName] = useState("");
+
+  const [addUser, { isLoading, isSuccess, error }] =
+    useAddUserMutation();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      await addUser({ name }).unwrap();
+      setName("");
+    } catch (err) {
+      console.error("Failed to add user:", err);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Enter user name"
+      />
+
+      <button disabled={isLoading}>
+        {isLoading ? "Adding..." : "Add User"}
+      </button>
+
+      {isSuccess && <p>User added successfully!</p>}
+      {error && <p>Could not add user.</p>}
+    </form>
+  );
+}
+
+export default AddUser;
+```
+Let's understanding `.unwrap()`
+```js
+await addUser({ name }).unwrap();
+```
+- If the request succeeds, it returns the fulfilled result.
+- If the request fails, it throws an error that you can catch using `try/catch`.
+
+> Note: JSONPlaceholder simulates POST requests. It returns a response but does not permanently save the new user.
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 7. <b> API caching - one of the biggest advantages </b> </summary>
+
+<br/>
+
+Suppose two components call:
+```js
+useGetUsersQuery();
+```
+RTK Query can share the same cached result instead of making unnecessary duplicate requests. <br/>
+It identifies a query using its endpoint and serialized arguments. This is called a **cache key**.
+
+For example:
+```js
+useGetUsersQuery();
+useGetUsersQuery();
+```
+Both calls use the same endpoint and arguments, so they can share cached data.
+
+But:
+```js
+useGetUserQuery(1);
+useGetUserQuery(2);
+```
+These have different arguments and therefore different cache entries.
+
+**How long does RTK Query keep cached data?** <br/>
+By default, RTK Query keeps unused cached data for 60 seconds after the last subscriber unsubscribes.
+
+You can customize this:
+```js
+getUsers: builder.query({
+  query: () => "users",
+  keepUnusedDataFor: 120,
+}),
+```
+This keeps unused cached data for 120 seconds.
+
+> Remember: cache lifetime and automatic refetching are different concepts. Cached data may remain available without automatically making a new network request.
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 8. <b> Cache invalidation using Tags </b> </summary>
+
+<br/>
+
+Imagine we fetch users and display them.
+
+Then we add a new user.
+
+How will RTK Query know that the previous users list may now be outdated?
+
+This is where providesTags and invalidatesTags help.
+- **`providesTags`**: Identifies which data a query provides.
+- **`invalidatesTags`**: Identifies which cached data should be considered outdated after a mutation.
+
+Let's update `userApi.js`:
+```js
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+
+export const userApi = createApi({
+  reducerPath: "userApi",
+
+  baseQuery: fetchBaseQuery({
+    baseUrl: "https://jsonplaceholder.typicode.com/",
+  }),
+
+  tagTypes: ["User"],
+
+  endpoints: (builder) => ({
+    getUsers: builder.query({
+      query: () => "users",
+
+      providesTags: ["User"],
+    }),
+
+    addUser: builder.mutation({
+      query: (newUser) => ({
+        url: "users",
+        method: "POST",
+        body: newUser,
+      }),
+
+      invalidatesTags: ["User"],
+    }),
+  }),
+});
+
+export const {
+  useGetUsersQuery,
+  useAddUserMutation,
+} = userApi;
+```
+What happens now?
+
+**1. Fetch users**
+> `getUsers` retrieves users and provides the `User` tag.
+
+**2. Add a user**
+> `addUser` sends a POST request.
+
+**3. Invalidate the tag**
+> The mutation invalidates the `User` tag.
+
+**4. Refetch active queries**
+> RTK Query automatically refetches subscribed queries that provide the invalidated tag.
+
+This is called automatic ***cache invalidation***.
+
+
+**More precise tag invalidation**
+
+For larger applications, we can use individual IDs:
+```js
+getUsers: builder.query({
+  query: () => "users",
+
+  providesTags: (result) =>
+    result
+      ? [
+          ...result.map(({ id }) => ({
+            type: "User",
+            id,
+          })),
+          { type: "User", id: "LIST" },
+        ]
+      : [{ type: "User", id: "LIST" }],
+}),
+```
+For example, an update mutation can invalidate only one user's cache:
+```js
+updateUser: builder.mutation({
+  query: ({ id, ...patch }) => ({
+    url: `users/${id}`,
+    method: "PATCH",
+    body: patch,
+  }),
+
+  invalidatesTags: (result, error, { id }) => [
+    { type: "User", id },
+  ],
+}),
+```
+This gives us more control over which cached queries need refreshing.
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 9. <b> Optimistic Updates </b> </summary>
+
+<br/>
+
+An optimistic update means:
+> **Update the UI immediately before the server confirms that the operation succeeded.**
+
+For example, suppose a user changes their name.
+
+Instead of waiting for the API response, the UI immediately displays the new name. If the request fails, we can roll back the change.
+
+RTK Query supports this using:
+- `onQueryStarted`
+- `updateQueryData`
+- `undo()`
+
+Example:
+```js
+updateUser: builder.mutation({
+  query: ({ id, ...patch }) => ({
+    url: `users/${id}`,
+    method: "PATCH",
+    body: patch,
+  }),
+
+  async onQueryStarted(
+    { id, ...patch },
+    { dispatch, queryFulfilled }
+  ) {
+    const patchResult = dispatch(
+      userApi.util.updateQueryData(
+        "getUsers",
+        undefined,
+        (draft) => {
+          const user = draft.find((user) => user.id === id);
+
+          if (user) {
+            Object.assign(user, patch);
+          }
+        }
+      )
+    );
+
+    try {
+      await queryFulfilled;
+    } catch {
+      patchResult.undo();
+    }
+  },
+}),
+```
+Step-by-step execution:
+1. User requests a name change.
+2. The UI cache is updated immediately.
+3. The API request runs in the background.
+4. If successful, the new data remains.
+5. If unsuccessful, `undo()` restores the previous cached data.
+
+
+> **Optimistic updates improve perceived responsiveness, but they need careful rollback handling when multiple updates overlap.**
+
+
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 10. <b> Conditional fetching and polling </b> </summary>
+
+<br/>
+
+**Conditional fetching with `skip`**
+
+Sometimes we should fetch data only when a condition is satisfied.
+
+```js
+const { data } = useGetUserQuery(userId, {
+  skip: !userId,
+});
+```
+If `userId` is missing, the query is skipped.
+
+
+**Polling**
+
+We can request fresh data at regular intervals:
+```js
+const { data } = useGetUsersQuery(undefined, {
+  pollingInterval: 10000,
+});
+```
+This polls every 10 seconds while the query is subscribed, subject to RTK Query's polling behavior and options.
+
+Other useful query options include:
+- `refetchOnMountOrArgChange`
+- `refetchOnFocus`
+- `refetchOnReconnect`
+
+Focus and reconnect refetch behavior can be enabled at the API level using `setupListeners(store.dispatch)`.
+
+
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 11. <b> RTK Query vs <code>createAsyncThunk</code> - when to use each? </b> </summary>
+
+<br/>
+
+| Situation	                              | Recommended approach                   |
+|-----------------------------------------|----------------------------------------|
+| Fetch and cache user lists	            | RTK Query                              |
+| Fetch product details	                  | RTK Query                              |
+| Add, update, delete API records	        | RTK Query                              |
+| Custom multi-step async workflow        | `createAsyncThunk`                     |
+| Async process involving several         | Redux slices	Often `createAsyncThunk` |
+| Server data synchronization and caching	| RTK Query                              |
+
+
+RTK Query is a data-fetching and caching solution built into Redux Toolkit. 
+It generates hooks, manages loading and error states, caches API responses, and supports automatic refetching through tag invalidation.  <br/>
+`createAsyncThunk` is more flexible for custom asynchronous logic, but requires us to manage more of the state lifecycle ourselves."
+
+---
+</details>
+<!-------------------------------->
+
+
+<details>
+  <summary> 12. <b> Questions and Answers </b> </summary>
+
+<br/>
+
+Q1. **What is RTK Query?** <br/>
+Ans: RTK Query is a data-fetching and caching solution included in Redux Toolkit that simplifies API integration in React applications.
+
+Q2. **What is `createApi()`?** <br/>
+Ans: It creates an API service where we define the base query, endpoints, cache behavior, and other API configuration.
+
+Q3. **What is the difference between query and mutation?** <br/>
+Ans: **A query retrieves data**, while **a mutation changes server data**.
+
+Q4. **What is `fetchBaseQuery()`?** <br/>
+Ans: It is a lightweight wrapper around the Fetch API used as a base query in RTK Query.
+
+Q5. **What are `providesTags` and `invalidatesTags`?** <br/>
+Ans: They manage cache relationships. Queries provide tags, and mutations invalidate tags to trigger refetching of affected active queries.
+
+Q6. **What is optimistic updating?** <br/>
+Ans: It updates cached data immediately before the server confirms the request. If the request fails, the update can be rolled back.
+
+Q7. **Does RTK Query replace Redux?** <br/>
+Ans: No. 
+- RTK Query is built on Redux Toolkit and uses the Redux store. 
+- It handles server data, while regular Redux slices can manage other application state.
 
 ---
 </details>
 <!-------------------------------->
 
 <details>
-  <summary> 8. <b>  </b> </summary>
+  <summary> 13. <b> Coding practice </b> </summary>
 
-<br/>
+#### Exercise 1 - Fetch Users
 
-
-
----
-</details>
-<!-------------------------------->
-
-<details>
-  <summary> 9. <b>  </b> </summary>
-
-<br/>
-
-
-
----
-</details>
-<!-------------------------------->
+Create an RTK Query API endpoint that:
+- Fetches users from `https://jsonplaceholder.typicode.com/users`.
+- Uses `builder.query()`.
+- Displays name and email.
+- Handles loading and error states.
 
 <details>
-  <summary> 10. <b>  </b> </summary>
+  <summary> Solution </summary>
 
-<br/>
+**Step 1: Create the API service**
 
+File: `src/services/userApi.js`
+```js
 
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+
+export const userApi = createApi({
+  reducerPath: "userApi",
+
+  baseQuery: fetchBaseQuery({
+    baseUrl: "https://jsonplaceholder.typicode.com/",
+  }),
+
+  endpoints: (builder) => ({
+    getUsers: builder.query({
+      query: () => "users",
+    }),
+  }),
+});
+
+export const { useGetUsersQuery } = userApi;
+```
+
+**Step 2: Configure Redux store**
+
+File: `src/app/store.js`
+```js
+
+import { configureStore } from "@reduxjs/toolkit";
+import { userApi } from "../services/userApi";
+
+export const store = configureStore({
+  reducer: {
+    [userApi.reducerPath]: userApi.reducer,
+  },
+
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(userApi.middleware),
+});
+```
+
+**Step 3: Connect Redux Provider**
+
+File: `src/main.jsx`
+```jsx
+
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { Provider } from "react-redux";
+
+import App from "./App";
+import { store } from "./app/store";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <Provider store={store}>
+    <App />
+  </Provider>
+);
+```
+
+**Step 4: Display users**
+
+File: `src/components/Users.jsx`
+```jsx
+import { useGetUsersQuery } from "../services/userApi";
+
+function Users() {
+  const {
+    data: users,
+    isLoading,
+    isError,
+    error,
+  } = useGetUsersQuery();
+
+  if (isLoading) {
+    return <h2>Loading users...</h2>;
+  }
+
+  if (isError) {
+    return <p>Error: {error?.error || "Unable to fetch users"}</p>;
+  }
+
+  return (
+    <div>
+      <h2>User List</h2>
+
+      {users?.map((user) => (
+        <div key={user.id}>
+          <h3>{user.name}</h3>
+          <p>{user.email}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default Users;
+```
+
+File: `src/App.jsx`
+```jsx
+import Users from "./components/Users";
+
+function App() {
+  return (
+    <div>
+      <h1>RTK Query Practice</h1>
+      <Users />
+    </div>
+  );
+}
+
+export default App;
+```
+
+**Expected result**
+
+<img width="505" height="382" alt="image" src="https://github.com/user-attachments/assets/94ae9ca7-3dfe-44df-a5e4-33da1ca0472c" />
+
+We should see a list of users with their names and email addresses.
+
+Important: `useGetUsersQuery()` automatically handles the API request and subscribes the component to its result. We don't need to write `useEffect()` for this request.
+
+</details>
 
 ---
-</details>
-<!-------------------------------->
+#### Exercise 2 - Fetch a Single User
+
+Create an endpoint that fetches a user by ID.
+
+Example API:
+```
+https://jsonplaceholder.typicode.com/users/1
+```
+Use `useGetUserQuery(1)` to display the user's name, email, and city.
 
 <details>
-  <summary> 11. <b>  </b> </summary>
+  <summary> Solution </summary>
+
+**Step 1: Add an endpoint**
+
+Update `userApi.js`:
+```js
+getUser: builder.query({
+  query: (id) => `users/${id}`,
+}),
+```
+
+Export the generated hook:
+```js
+export const {
+  useGetUsersQuery,
+  useGetUserQuery,
+} = userApi;
+```
+
+**Step 2: Create UserDetails component**
+
+File: `src/components/UserDetails.jsx`
+```jsx
+import { useGetUserQuery } from "../services/userApi";
+
+function UserDetails() {
+  const {
+    data: user,
+    isLoading,
+    isError,
+  } = useGetUserQuery(1);
+
+  if (isLoading) {
+    return <p>Loading user details...</p>;
+  }
+
+  if (isError) {
+    return <p>Unable to load user.</p>;
+  }
+
+  return (
+    <div>
+      <h2>User Details</h2>
+
+      <p>Name: {user.name}</p>
+      <p>Email: {user.email}</p>
+      <p>City: {user.address.city}</p>
+    </div>
+  );
+}
+
+export default UserDetails;
+```
+
+**Expected output**:
+
+<img width="571" height="105" alt="image" src="https://github.com/user-attachments/assets/1354d466-bb34-4afe-8488-4ba64b984f80" />
+
+Here: <br/>
+`useGetUserQuery(1)` passes 1 as the endpoint argument. RTK Query constructs the URL:
+```text
+https://jsonplaceholder.typicode.com/users/1
+```
+
+The response is stored in the cache for that query.
+
+</details>
+
+---
+#### Exercise 3 - Add a User
+
+Create an `addUser` mutation that:
+- Uses POST.
+- Accepts name and email.
+- Displays a loading message.
+- Displays success or error feedback.
+
+<details>
+  <summary> Solution </summary>
+
+**Step 1: Add mutation endpoint**
+
+Inside endpoints in `userApi.js`:
+```js
+addUser: builder.mutation({
+  query: (newUser) => ({
+    url: "users",
+    method: "POST",
+    body: newUser,
+  }),
+}),
+```
+Export:
+```js
+export const {
+  useGetUsersQuery,
+  useGetUserQuery,
+  useAddUserMutation,
+} = userApi;
+```
+
+**Step 2: Create AddUser component**
+
+File: `src/components/AddUser.jsx`
+```jsx
+import { useState } from "react";
+import { useAddUserMutation } from "../services/userApi";
+
+function AddUser() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+
+  const [addUser, {
+    isLoading,
+    isSuccess,
+    isError,
+  }] = useAddUserMutation();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      await addUser({ name, email }).unwrap();
+
+      setName("");
+      setEmail("");
+    } catch (error) {
+      console.error("Failed to add user:", error);
+    }
+  };
+
+  return (
+    <div>
+      <h2>Add New User</h2>
+
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          placeholder="Enter name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
+
+        <br /><br />
+
+        <input
+          type="email"
+          placeholder="Enter email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+
+        <br /><br />
+
+        <button disabled={isLoading}>
+          {isLoading ? "Adding..." : "Add User"}
+        </button>
+      </form>
+
+      {isSuccess && <p>User added successfully!</p>}
+      {isError && <p>Failed to add user.</p>}
+    </div>
+  );
+}
+
+export default AddUser;
+```
+
+How does it work?
+1. `useAddUserMutation()` provides the mutation trigger function.
+2. `addUser({ name, email })` sends the POST request.
+3. `.unwrap()` allows normal `try/catch` handling.
+4. `isLoading` tracks the request.
+5. `isSuccess` and `isError` indicate its result.
+
+> Imp: JSONPlaceholder simulates the POST request. It doesn't permanently save your user.
+
+</details>
+
+
+---
+#### Exercise 4 - Update a User
+
+Create an `updateUser` mutation that:
+- Uses PATCH.
+- Accepts an ID and updated name.
+- Invalidates the relevant user cache.
+- Automatically refreshes the affected active query.
+
+<details>
+  <summary> Solution </summary>
+
+**Step 1: Add the endpoint**
+
+Add `User` to the API's `tagTypes` and configure `getUser` to provide its individual tag:
+```js
+tagTypes: ["User"],
+
+getUser: builder.query({
+  query: (id) => `users/${id}`,
+  providesTags: (result, error, id) => [
+    { type: "User", id },
+  ],
+}),
+```
+Now add the mutation:
+```js
+updateUser: builder.mutation({
+  query: ({ id, ...patch }) => ({
+    url: `users/${id}`,
+    method: "PATCH",
+    body: patch,
+  }),
+
+  invalidatesTags: (result, error, { id }) => [
+    { type: "User", id },
+  ],
+}),
+```
+Export:
+```js
+export const {
+  useGetUsersQuery,
+  useGetUserQuery,
+  useAddUserMutation,
+  useUpdateUserMutation,
+} = userApi;
+```
+
+**Step 2: Create UpdateUser component**
+
+File: `src/components/UpdateUser.jsx`
+```jsx
+import { useState } from "react";
+import { useUpdateUserMutation } from "../services/userApi";
+
+function UpdateUser() {
+  const [name, setName] = useState("");
+
+  const [updateUser, {
+    isLoading,
+    isSuccess,
+    isError,
+  }] = useUpdateUserMutation();
+
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+
+    try {
+      await updateUser({
+        id: 1,
+        name,
+      }).unwrap();
+
+      setName("");
+    } catch (error) {
+      console.error("Update failed:", error);
+    }
+  };
+
+  return (
+    <div>
+      <h2>Update User</h2>
+
+      <form onSubmit={handleUpdate}>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Enter new name"
+          required
+        />
+
+        <button disabled={isLoading}>
+          {isLoading ? "Updating..." : "Update User"}
+        </button>
+      </form>
+
+      {isSuccess && <p>User updated successfully!</p>}
+      {isError && <p>Update failed!</p>}
+    </div>
+  );
+}
+
+export default UpdateUser;
+```
+Example: Enter `Rahul Kumar`.
+
+The request body will be:
+```json
+{
+  "name": "Rahul Kumar"
+}
+```
+The endpoint sends a PATCH request to `/users/1`.
+
+**Why does the cache refresh?** <br/>
+The query provides `{ type: "User", id: 1 }`. The mutation invalidates the same tag. RTK Query can then refetch active queries that provide that tag.
+
+</details>
+
+---
+#### Exercise 5 - Delete a User
+
+Create a `deleteUser` mutation that:
+- Uses DELETE.
+- Accepts a user ID.
+- Invalidates the user list cache.
+- Refreshes the list after successful deletion.
+
+<details>
+  <summary> Solution </summary>
+
+**Step 1: Add a delete mutation**
+
+Add this endpoint:
+```js
+deleteUser: builder.mutation({
+  query: (id) => ({
+    url: `users/${id}`,
+    method: "DELETE",
+  }),
+
+  invalidatesTags: [
+    { type: "User", id: "LIST" },
+  ],
+}),
+```
+
+For this to refresh the list, make sure `getUsers` provides the list tag:
+```js
+getUsers: builder.query({
+  query: () => "users",
+
+  providesTags: (result) =>
+    result
+      ? [
+          ...result.map(({ id }) => ({
+            type: "User",
+            id,
+          })),
+          { type: "User", id: "LIST" },
+        ]
+      : [{ type: "User", id: "LIST" }],
+}),
+```
+Export:
+```js
+export const {
+  useGetUsersQuery,
+  useGetUserQuery,
+  useAddUserMutation,
+  useUpdateUserMutation,
+  useDeleteUserMutation,
+} = userApi;
+```
+
+**Step 2: Create DeleteUser component**
+
+File: `src/components/DeleteUser.jsx`
+```jsx
+import {
+  useGetUsersQuery,
+  useDeleteUserMutation,
+} from "../services/userApi";
+
+function DeleteUser() {
+  const {
+    data: users,
+    isLoading,
+    isError,
+  } = useGetUsersQuery();
+
+  const [deleteUser, {
+    isLoading: isDeleting,
+  }] = useDeleteUserMutation();
+
+  const handleDelete = async (id) => {
+    try {
+      await deleteUser(id).unwrap();
+    } catch (error) {
+      console.error("Delete failed:", error);
+    }
+  };
+
+  if (isLoading) {
+    return <p>Loading users...</p>;
+  }
+
+  if (isError) {
+    return <p>Unable to load users.</p>;
+  }
+
+  return (
+    <div>
+      <h2>Delete Users</h2>
+
+      {users?.map((user) => (
+        <div key={user.id}>
+          <span>{user.name}</span>
+
+          <button
+            disabled={isDeleting}
+            onClick={() => handleDelete(user.id)}
+          >
+            Delete
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default DeleteUser;
+```
+
+Execution flow:
+1. `useGetUsersQuery()` fetches the list.
+2. Each user gets a Delete button.
+3. Clicking Delete triggers `deleteUser(id)`.
+4. The DELETE request is sent.
+5. The list tag is invalidated.
+6. The active users query refetches.
+
+Note: JSONPlaceholder simulates DELETE too, so the server's underlying data won't actually be permanently deleted.
+
+
+</details>
+
+---
+#### Exercise 6 - Predict the Output
+
+```js
+Consider this code:
+const { data, isLoading, isFetching } =
+  useGetUsersQuery();
+
+console.log(isLoading);
+console.log(isFetching);
+```
+Assume this is the first request and no cached data exists and the API request has just started.
+
+Que: What will the two values initially be?
+
+<details>
+  <summary> Solution </summary>
+
+```text
+true
+true
+```
+**Why?**
+| Property	   | Value	| Reason                      |
+|--------------|--------|-----------------------------|
+| `isLoading`  | `true`	| Initial data hasn't arrived |
+| `isFetching` | `true`	| API request is running      |
+
+After a successful response, typically:
+```text
+isLoading = false
+isFetching = false
+```
+The `data` property now contains the users.
+
+
+</details>
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 14. <b> Quiz: Redux Toolkit: RTK Query, API Caching, Mutations, and Optimistic Updates. </b> </summary>
 
 <br/>
 
+Q1. **Which function creates an RTK Query API service?**
+- [ ] A. `createSlice()`
+- [x] B. **`createApi()`**
+- [ ] C. `configureStore()`
+- [ ] D. `createAsyncThunk()`
+
+> ***`createApi()` defines the API service and its endpoints.***
+
+Q2. **Which builder method is used to retrieve data?**
+- [ ] A. builder.mutation()
+- [ ] B. builder.reducer()
+- [x] C. **`builder.query()`**
+- [ ] D. builder.action()
+
+> ***`builder.query()` defines data-fetching endpoints.***
+
+Q3. **Which method is used to create or update server data?**
+- [ ] A. `builder.query()`
+- [x] B. **`builder.mutation()`**
+- [ ] C. `useSelector()`
+- [ ] D. `createSlice()`
+
+> ***Mutations are designed for operations that change server data.***
+
+Q4. **What does `providesTags` do?**
+- [ ] A. Deletes the API
+- [x] B. **Provides cache tags for a query**
+- [ ] C. Creates Redux actions
+- [ ] D. Stops API requests
+
+> ***`providesTags` associates cached query data with tags.***
+
+Q5. **What does `invalidatesTags` help with?**
+- [x] A. **Automatic refetching of affected active queries**
+- [ ] B. Deleting the Redux store
+- [ ] C. Creating components
+- [ ] D. Changing React props
+
+> ***Invalidating tags marks related cached data as outdated and can trigger refetching.***
+
+Q6. **Which hook is automatically generated for a getUsers query?**
+- [ ] A. `useUsers()`
+- [x] B. **`useGetUsersQuery()`**
+- [ ] C. `useFetchUsers()`
+- [ ] D. `useGetUsersMutation()`
+
+> ***RTK Query generates `useGetUsersQuery()` for a getUsers query endpoint.***
+
+Q7. **What is the purpose of `.unwrap()`?**
+- [ ] A. Refresh the browser
+- [x] B. Return a normal fulfilled result or throw on failure
+- [ ] C. Clear the cache
+- [ ] D. Stop middleware
+
+> ***`unwrap()` lets you use normal `try/catch` handling around a mutation or query result.***
+
+Q8. **What is an optimistic update?**
+- [ ] A. Waiting for the server before changing UI
+- [x] B. **Updating the UI before server confirmation**
+- [ ] C. Disabling the API
+- [ ] D. Deleting cached data
+
+> ***The UI changes immediately, with rollback possible if the request fails.***
+
+Q9. **What is the default `keepUnusedDataFor` value?**
+- [ ] A. 10 seconds
+- [ ] B. 30 seconds
+- [x] C. **60 seconds**
+- [ ] D. 5 minutes
+
+> ***RTK Query keeps unused cached data for 60 seconds by default.***
+
+Q10. **What must be added to the Redux store for RTK Query to work correctly?**
+- [ ] A. Only the API middleware
+- [ ] B. Only the API reducer
+- [x] C. **Both API reducer and middleware**
+- [ ] D. Neither
+
+> ***Register both the generated reducer and middleware in `configureStore()`.***
+
+
+**Quick Recap**:
+
+| Concept	               | Description                           |
+|------------------------|---------------------------------------|
+| `createApi()`	         | Defines API service                   |
+| `fetchBaseQuery()`	   | Makes API requests                    |
+| `builder.query()`	     | Fetches data                          |
+| `builder.mutation()`	 | Changes data                          |
+| `useGetUsersQuery()`	 | Automatically generated query hook    |
+| `useAddUserMutation()` | Automatically generated mutation hook |
+| `providesTags`	       | Associates cache tags with query data |
+| `invalidatesTags`	     | Marks related cache data outdated     |
+| `unwrap()`	           | Enables try/catch handling            |
+| `updateQueryData()`	   | Updates cached query data             |
+| `undo()`	             | Rolls back an optimistic update       |
+
+Imp: RTK Query is not just an API calling tool. Its biggest advantage is managing server-state caching, subscriptions, and automatic cache synchronization.
+
+
+</details>
+<!--------------------------------->
+
+
+---
+
+### 20. Authentication and Authorization in React
+
+<details>
+  <summary> Contents </summary>
+
+**Login, Signup, JWT, Protected Routes, and Role-Based Access Control.**
+
+This is one of the most important topics for Full Stack Developer because almost every real-world application needs authentication and access control.
+
+We'll learn how to build a React authentication flow and understand how it connects to a Node.js backend.
+
+</details>
+
+<details>
+  <summary> 1. <b> Authentication vs Authorization </b> </summary>
+
+<br/>
+
+**Authentication**: Verifies who the user is.
+
+Example: A user enters an email and password to log in.
+
+**Authorization**: Determines what an authenticated user is allowed to do.
+
+Example:
+- Admin can manage all users.
+- Teacher can manage students.
+- Student can view their own profile.
+
+| Authentication	     | Authorization          |
+|----------------------|------------------------|
+| Who are you?	       | What can you access?   |
+| Verifies identity	   | Checks permissions     |
+| Login, password, OTP | Roles and permissions  |
+| Happens first	       | Follows authentication |
+
+> **Authentication verifies a user's identity**, whereas **authorization determines whether that user has permission to access a particular resource**.
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 2. <b> How authentication works in a Full Stack application </b> </summary>
+
+<br/>
+
+Imagine a user logging into a React application connected to Node.js and a database.
+
+<img width="669" height="415" alt="image" src="https://github.com/user-attachments/assets/eb35c129-9daa-4a98-90df-421f98436cfa" />
+
+Let's understand each step.
+1. The user enters credentials into the React login form.
+2. React sends a POST request to the backend.
+3. Express validates the credentials against the database.
+4. The server establishes a session or creates a JWT.
+5. React uses the authentication result to update the UI.
+6. Protected backend endpoints verify the session or token before returning sensitive data.
+
+> Remember: Hiding a page in React is not enough to secure an application. The backend must enforce authorization too.
 
 
 ---
 </details>
-<!-------------------------------->
+<!--------------------------------->
+
+<details>
+  <summary> 3. <b> What is JWT? </b> </summary>
+
+<br/>
+
+> JWT stands for **JSON Web Token**.
+
+It is a compact, URL-safe token format commonly used to carry claims between systems.
+
+A JWT has three parts: <br/>
+**1. Header** <br/>
+Contains token metadata, such as the signing algorithm and token type.
+
+**2. Payload** <br/>
+Contains claims such as user ID, role, and expiration time.
+
+**3. Signature** <br/>
+Used to verify that the token was signed with the expected secret or private key and has not been tampered with.
+
+<img width="569" height="322" alt="image" src="https://github.com/user-attachments/assets/a77bb06a-9c26-4a75-ba29-b8821cc39975" />
+
+
+Example of a decoded payload:
+```json
+{
+  "userId": "101",
+  "email": "rahul@example.com",
+  "role": "admin",
+  "exp": 1799999999
+}
+```
+
+Imp: JWT payloads are generally encoded, not encrypted. Anyone who obtains the token can usually decode its payload. Never put passwords or other secrets inside it.
+
+**How is a JWT generated?** <br/>
+On the backend, a library such as jsonwebtoken can generate a token:
+
+```js
+const jwt = require("jsonwebtoken");
+
+const token = jwt.sign(
+  {
+    userId: user._id,
+    role: user.role,
+  },
+  process.env.JWT_SECRET,
+  {
+    expiresIn: "1h",
+  }
+);
+```
+Here:
+- `userId` and `role` are payload claims.
+- `JWT_SECRET` is the server-side signing secret.
+- `expiresIn` controls token expiration.
+
+The server must keep the signing secret private. Never place it in React code or a `VITE_` environment variable.
+
+To verify a token on the backend:
+```js
+const decoded = jwt.verify(
+  token,
+  process.env.JWT_SECRET
+);
+
+console.log(decoded.userId);
+```
+If the token is invalid, tampered with, or expired, verification fails.
+
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 4. <b> What happens during Login and Signup? </b> </summary>
+
+<br/>
+
+**Signup flow**
+
+When a new user registers:
+1. React collects name, email, and password.
+2. React sends the information to the backend.
+3. Backend validates the input.
+4. Backend checks whether the email already exists.
+5. Backend hashes the password using a suitable password-hashing algorithm such as bcrypt or Argon2.
+6. Backend stores the user and password hash in the database.
+7. Backend responds with an appropriate success result.
+
+Example password hashing with bcrypt:
+```js
+const bcrypt = require("bcrypt");
+
+const hashedPassword = await bcrypt.hash(password, 12);
+```
+Note: **Never store plain-text passwords in the database.**
+
+
+**Login flow**
+1. User enters email and password.
+2. Backend finds the user by email.
+3. Backend compares the entered password with the stored hash.
+4. If credentials are correct, backend establishes a session or issues an authentication token.
+5. React updates the authentication UI.
+
+Password verification:
+```js
+const isPasswordCorrect = await bcrypt.compare(
+  password,
+  user.password
+);
+
+if (!isPasswordCorrect) {
+  return res.status(401).json({
+    message: "Invalid email or password",
+  });
+}
+```
+
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 5. <b> Where should JWT be stored? </b> </summary>
+
+<br/>
+
+| Storage	        | Characteristics                                                       |
+|-----------------|-----------------------------------------------------------------------|
+| Local Storage	  | Persistent, accessible to JavaScript                                  |
+| Session Storage	| Usually cleared when the tab's session ends; accessible to JavaScript |
+| HttpOnly Cookie	| JavaScript cannot directly read it                                    |
+| In-memory state	| Not persistent across page reloads                                    |
+
+**Recommended browser approach: For many traditional web applications, a Secure, HttpOnly, appropriately configured SameSite cookie is a good option for session or token credentials.
+
+Why?
+- `HttpOnly` prevents JavaScript from reading the cookie.
+- `Secure` sends it only over HTTPS.
+- `SameSite` helps control cross-site cookie sending.
+
+Cookies still require appropriate CSRF protection depending on the application's architecture.
+
+Local Storage is convenient, but malicious JavaScript running through an XSS vulnerability can read tokens stored there.
+
+**Important security reminders**
+- Never store passwords in browser storage.
+- Never expose JWT signing secrets in frontend code.
+- Use HTTPS in production.
+- Validate and authorize requests on the backend.
+- Use short-lived access credentials and a carefully designed refresh or session strategy.
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 6. <b> Implementing Authentication in React using Context API </b> </summary>
+
+<br/>
+
+Let's build a simple authentication system using React Context.
+
+We'll use a demo login to understand the React side. T
+his example simulates authentication; it does not securely authenticate real users.
+
+**Step 1: Create AuthContext**
+
+File: `src/context/AuthContext.jsx`
+```jsx
+import { createContext, useContext, useState } from "react";
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+
+  const login = (userData) => {
+    setUser(userData);
+  };
+
+  const logout = () => {
+    setUser(null);
+  };
+
+  const isAuthenticated = Boolean(user);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        login,
+        logout,
+        isAuthenticated,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}
+```
+Let's understand:
+- `createContext()` creates a shared context.
+- `AuthProvider` shares authentication state with child components.
+- `login()` sets the user.
+- `logout()` clears the user.
+- `isAuthenticated` tells us whether a user is logged in.
+- `useAuth()` makes the context easier to consume.
+
+**Step 2: Wrap the application**
+
+File: `src/main.jsx`
+```jsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import { AuthProvider } from "./context/AuthContext";
+import App from "./App";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <BrowserRouter>
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  </BrowserRouter>
+);
+```
+If our project uses the older React Router DOM package, the router imports may instead come from `react-router-dom`.
+
+**Step 3: Create Login component**
+
+File: `src/components/Login.jsx`
+```jsx
+import { useState } from "react";
+import { useAuth } from "../context/AuthContext";
+
+function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const { login } = useAuth();
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    // Demo only: replace with a real backend login request.
+    if (
+      email === "admin@example.com" &&
+      password === "admin123"
+    ) {
+      login({
+        name: "Rahul",
+        email: email,
+        role: "admin",
+      });
+    } else {
+      alert("Invalid credentials");
+    }
+  };
+
+  return (
+    <div>
+      <h2>Login</h2>
+
+      <form onSubmit={handleSubmit}>
+        <input
+          type="email"
+          placeholder="Enter email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+
+        <br /><br />
+
+        <input
+          type="password"
+          placeholder="Enter password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+
+        <br /><br />
+
+        <button type="submit">Login</button>
+      </form>
+    </div>
+  );
+}
+
+export default Login;
+```
+Demo credentials:
+```text
+Email: admin@example.com
+Password: admin123
+```
+
+**Step 4: Create Dashboard component**
+
+File: `src/components/Dashboard.jsx`
+```jsx
+import { useAuth } from "../context/AuthContext";
+
+function Dashboard() {
+  const { user, logout } = useAuth();
+
+  return (
+    <div>
+      <h2>Welcome, {user.name}!</h2>
+
+      <p>Email: {user.email}</p>
+      <p>Role: {user.role}</p>
+
+      <button onClick={logout}>
+        Logout
+      </button>
+    </div>
+  );
+}
+
+export default Dashboard;
+```
+
+**Step 5: Display Login or Dashboard**
+
+File: `src/App.jsx`
+```jsx
+import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
+import { useAuth } from "./context/AuthContext";
+
+function App() {
+  const { isAuthenticated } = useAuth();
+
+  return (
+    <div>
+      <h1>Authentication Demo</h1>
+
+      {isAuthenticated ? <Dashboard /> : <Login />}
+    </div>
+  );
+}
+
+export default App;
+```
+Execution flow:
+1. Initially, `user` is `null`, so the Login component appears.
+2. Enter the demo credentials and click Login.
+3. The `login()` function updates the user state.
+4. React re-renders and displays Dashboard.
+5. Click Logout to clear the user state and return to Login.
+
+Remember: This demo loses authentication state on page refresh. In a real application, the backend must establish and validate a session or token.
+
+
+---
+</details>
+<!--------------------------------->
+
+
+<details>
+  <summary> 7. <b> Protected Routes in React </b> </summary>
+
+<br/>
+
+A protected route is a route that only authenticated users can access.
+
+For example:
+- `/login` - accessible without login.
+- `/dashboard` - requires authentication.
+- `/profile` - requires authentication.
+- `/admin` - requires an admin role.
+
+Let's create a reusable ProtectedRoute component.
+
+File: `src/components/ProtectedRoute.jsx`
+```jsx
+import { Navigate, Outlet } from "react-router";
+import { useAuth } from "../context/AuthContext";
+
+function ProtectedRoute() {
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
+}
+
+export default ProtectedRoute;
+```
+
+Configure routes
+
+File: `src/App.jsx`
+```jsx
+import {
+  Routes,
+  Route,
+  Navigate,
+} from "react-router";
+
+import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Route>
+
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+}
+
+export default App;
+```
+
+How does `Outlet` work? <br/>
+`Outlet` renders the matching child route inside the parent route.
+
+Here, Dashboard is rendered only when `ProtectedRoute` allows access.
+
+<img width="665" height="277" alt="image" src="https://github.com/user-attachments/assets/0a1f7d75-884d-4585-b670-47c443d51e19" />
+
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 8. <b> Role-Based Access Control (RBAC) </b> </summary>
+
+<br/>
+
+RBAC means **Role-Based Access Control**.
+
+It gives users permissions according to their assigned roles.
+
+Example:
+| Role	  | Permissions                     |
+|---------|---------------------------------|
+| Admin	  | Manage users, view dashboard    |
+| Teacher	| Manage students, view dashboard |
+| Student	| View own profile                |
+
+Let's implement a reusable role-based route.
+
+**Step 1: Create RoleProtectedRoute**
+
+File: `src/components/RoleProtectedRoute.jsx`
+```jsx
+import { Navigate, Outlet } from "react-router";
+import { useAuth } from "../context/AuthContext";
+
+function RoleProtectedRoute({ allowedRoles }) {
+  const { user, isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!allowedRoles.includes(user.role)) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
+  return <Outlet />;
+}
+
+export default RoleProtectedRoute;
+```
+
+**Step 2: Create Admin page**
+
+File: `src/components/Admin.jsx`
+```jsx
+function Admin() {
+  return (
+    <div>
+      <h2>Admin Dashboard</h2>
+      <p>Only administrators can access this page.</p>
+    </div>
+  );
+}
+
+export default Admin;
+```
+
+**Step 3: Add routes**
+
+```js
+import {
+  Routes,
+  Route,
+  Navigate,
+} from "react-router";
+
+import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
+import Admin from "./components/Admin";
+import ProtectedRoute from "./components/ProtectedRoute";
+import RoleProtectedRoute from "./components/RoleProtectedRoute";
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Route>
+
+      <Route element={<RoleProtectedRoute allowedRoles={["admin"]} />}>
+        <Route path="/admin" element={<Admin />} />
+      </Route>
+
+      <Route path="/unauthorized" element={<h2>Access Denied</h2>} />
+
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+}
+
+export default App;
+```
+Now only `users` with the admin role can access /admin through this frontend route guard.
+
+Imp: A frontend role check is only for user experience. A user can bypass frontend code or call an API directly. The backend must independently check roles and permissions.
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 9. <b> How authentication connects to Node.js and Express </b> </summary>
+
+<br/>
+
+This is where React and Node.js work together.
+
+Let's understand the backend's responsibility.
+
+**Login API example**
+
+```js
+const express = require("express");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+
+const router = express.Router();
+
+// Assume User is your database model.
+
+router.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Invalid credentials",
+      });
+    }
+
+    const isValid = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!isValid) {
+      return res.status(401).json({
+        message: "Invalid credentials",
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        userId: user._id,
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    res.json({
+      message: "Login successful",
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+module.exports = router;
+```
+This example returns the JWT in JSON for learning purposes. In a browser application using cookies, the server would generally set an appropriately configured HttpOnly cookie instead.
+
+**Authentication middleware**
+
+Middleware checks whether a request is authenticated.
+```js
+const jwt = require("jsonwebtoken");
+
+function authenticateToken(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  const token = authHeader?.startsWith("Bearer ")
+    ? authHeader.slice(7)
+    : null;
+
+  if (!token) {
+    return res.status(401).json({
+      message: "Authentication required",
+    });
+  }
+
+  try {
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    req.user = decoded;
+
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      message: "Invalid or expired token",
+    });
+  }
+}
+
+module.exports = authenticateToken;
+```
+
+**Authorization middleware**
+
+Now check the user's role:
+```js
+function authorizeRoles(...allowedRoles) {
+  return (req, res, next) => {
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        message: "Access denied",
+      });
+    }
+
+    next();
+  };
+}
+```
+
+Use the middleware:
+```js
+app.get(
+  "/admin",
+  authenticateToken,
+  authorizeRoles("admin"),
+  (req, res) => {
+    res.json({
+      message: "Welcome Admin!",
+    });
+  }
+);
+```
+
+Remember the HTTP status codes:
+| Status | Meaning                             |
+|--------|-------------------------------------|
+| 200	   | Successful request                  |
+| 201	   | Resource created                    |
+| 400	   | Bad request                         |
+| 401	   | Unauthorized / not authenticated    |
+| 403	   | Forbidden / insufficient permission |
+| 404	   | Not found                           |
+| 500	   | Internal server error               |
+
+A common distinction:
+- **401**: The request lacks valid authentication.
+- **403**: The user is authenticated but does not have permission.
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 10. <b> How React sends authenticated API requests </b> </summary>
+
+<br/>
+
+For the learning example where the backend returns a bearer token, React can send it in an authorization header.
+
+```js
+const response = await fetch(
+  "http://localhost:5000/admin",
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);
+```
+
+For a cookie-based authentication approach, the request might instead look like:
+```js
+const response = await fetch(
+  "http://localhost:5000/admin",
+  {
+    credentials: "include",
+  }
+);
+```
+The backend must configure CORS credentials correctly and use suitable cookie settings.
+
+> Authentication should be validated by the server on every protected request, not just when the user initially logs in.
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 11. <b> JWT vs Session-Based Authentication </b> </summary>
+
+<br/>
+
+| JWT authentication	                     | Session-based authentication                 |
+|------------------------------------------|----------------------------------------------|
+| Token contains claims	                   | Server stores session state                  |
+| Often signed and verified by server	     | Server looks up session                      |
+| Can be stateless for access verification | Usually requires session storage             |
+| Token expiry must be handled	           | Session expiry must be handled               |
+| Revocation requires a strategy	         | Session can often be invalidated server-side |
+
+Neither approach is universally better. The correct choice depends on application architecture, security requirements, and operational needs.
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 12. <b> Common authentication mistakes </b> </summary>
+
+<br/>
+
+Avoid these mistakes in real projects:
+1. Storing passwords as plain text.
+2. Putting JWT secrets in frontend environment variables.
+3. Trusting the role sent by the frontend.
+4. Protecting React routes but forgetting backend authorization.
+5. Storing sensitive tokens in Local Storage without considering XSS risks.
+6. Forgetting token/session expiration and logout behavior.
+7. Not validating user input on the backend.
+8. Returning sensitive user information in API responses.
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 13. <b> Questions and Answers </b> </summary>
+
+<br/>
+
+Q1. **What is authentication?** <br/>
+Ans: Authentication verifies the identity of a user using credentials such as email/password, OTP, or other authentication factors.
+
+Q2. **What is authorization?** <br/>
+Ans: Authorization determines what resources and operations an authenticated user is permitted to access.
+
+Q3. **What is JWT?** <br/>
+Ans: JWT stands for JSON Web Token. It is a compact token format containing claims that can be digitally signed and verified.
+
+Q4. **What are the three parts of JWT?** <br/>
+Ans: Header, Payload, and Signature.
+
+Q5. **Is JWT encrypted?** <br/>
+Ans: Not necessarily. <br/>
+A typical signed JWT is encoded and signed, not encrypted. Its payload can be decoded, so sensitive information should not be stored in it.
+
+Q6. **Why do we use bcrypt?** <br/>
+Ans: Bcrypt is a password-hashing algorithm that helps store passwords securely rather than storing plain-text passwords.
+
+Q7. **What is a protected route?** <br/>
+Ans: A protected route restricts access to users who satisfy an authentication condition.
+
+Q8. **What is RBAC?** <br/>
+Ans: Role-Based Access Control assigns permissions based on roles such as Admin, Teacher, and Student.
+
+Q9. **What is the difference between 401 and 403?** <br/>
+Ans: 
+- 401 means valid authentication is missing or has failed. 
+- 403 means the request is understood, but the authenticated user lacks permission.
+
+Q10. **Why is backend authorization necessary if React already protects routes?** <br/>
+Ans: Frontend route protection can be bypassed. <br/>
+Backend authorization ensures users cannot access protected resources simply by making direct API requests.
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 14. <b> Coding practice </b> </summary>
+
+<br/>
+
+#### Exercise 1 - Login Form
+
+Create a React login form with:
+- Email input.
+- Password input.
+- Submit button.
+- Controlled components using `useState`.
+- Basic validation.
+- Error message for invalid credentials.
+
+<details>
+  <summary> Solution </summary>
+
+File: `src/components/Login.jsx`
+```jsx
+import { useState } from "react";
+
+function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    setError("");
+    setSuccess("");
+
+    if (!email || !password) {
+      setError("All fields are required");
+      return;
+    }
+
+    if (!email.includes("@")) {
+      setError("Please enter a valid email");
+      return;
+    }
+
+    // Demo credentials only
+    if (
+      email === "admin@example.com" &&
+      password === "admin123"
+    ) {
+      setSuccess("Login successful!");
+    } else {
+      setError("Invalid email or password");
+    }
+  };
+
+  return (
+    <div>
+      <h2>Login Form</h2>
+
+      <form onSubmit={handleSubmit}>
+        <input
+          type="email"
+          placeholder="Enter email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <br /><br />
+
+        <input
+          type="password"
+          placeholder="Enter password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <br /><br />
+
+        <button type="submit">Login</button>
+      </form>
+
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
+      {success && (
+        <p style={{ color: "green" }}>{success}</p>
+      )}
+    </div>
+  );
+}
+
+export default Login;
+```
+Test credentials:
+```text
+Email: admin@example.com
+Password: admin123
+```
+Expected output:
+
+<img width="667" height="100" alt="image" src="https://github.com/user-attachments/assets/cadf7e03-628f-4c86-bbf2-46cd14114032" />
+
+Here:
+1. `useState` stores the email and password.
+2. `onChange` updates state whenever the user types.
+3. `preventDefault()` prevents the browser's default form submission.
+4. The validation checks the entered credentials.
+5. React conditionally displays the error or success message.
+
+Note: This is only a frontend demonstration. Real credentials must be verified by a backend.
+
+</details>
+
+---
+####  Exercise 2 - Authentication Context
+
+Create an `AuthContext` that:
+- Stores the logged-in user.
+- Provides `login()` and `logout()` functions.
+- Exposes `isAuthenticated`.
+- Makes authentication state available to multiple components.
+
+<details>
+  <summary> Solution </summary>
+
+**Step 1: Create AuthContext**
+
+File: `src/context/AuthContext.jsx`
+```jsx
+import {
+  createContext,
+  useContext,
+  useState,
+} from "react";
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+
+  const login = (userData) => {
+    setUser(userData);
+  };
+
+  const logout = () => {
+    setUser(null);
+  };
+
+  const isAuthenticated = Boolean(user);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        login,
+        logout,
+        isAuthenticated,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}
+```
+
+**Step 2: Wrap the application**
+
+File: `src/main.jsx`
+```jsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { AuthProvider } from "./context/AuthContext";
+import App from "./App";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <AuthProvider>
+    <App />
+  </AuthProvider>
+);
+```
+
+**Step 3: Create a Login component**
+
+File: `src/components/Login.jsx`
+```jsx
+import { useState } from "react";
+import { useAuth } from "../context/AuthContext";
+
+function Login() {
+  const [email, setEmail] = useState("");
+  const { login } = useAuth();
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+
+    login({
+      name: "Rahul",
+      email,
+      role: "admin",
+    });
+  };
+
+  return (
+    <form onSubmit={handleLogin}>
+      <h2>Login</h2>
+
+      <input
+        type="email"
+        placeholder="Enter email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+
+      <button type="submit">Login</button>
+    </form>
+  );
+}
+
+export default Login;
+```
+
+**Step 4: Create Dashboard**
+
+File: `src/components/Dashboard.jsx`
+```jsx
+import { useAuth } from "../context/AuthContext";
+
+function Dashboard() {
+  const { user, logout } = useAuth();
+
+  return (
+    <div>
+      <h2>Welcome, {user.name}!</h2>
+
+      <p>Email: {user.email}</p>
+      <p>Role: {user.role}</p>
+
+      <button onClick={logout}>Logout</button>
+    </div>
+  );
+}
+
+export default Dashboard;
+```
+
+**Step 5: Display Login or Dashboard**
+
+File: `src/App.jsx`
+```jsx
+import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
+import { useAuth } from "./context/AuthContext";
+
+function App() {
+  const { isAuthenticated } = useAuth();
+
+  return (
+    <div>
+      <h1>Authentication System</h1>
+
+      {isAuthenticated ? <Dashboard /> : <Login />}
+    </div>
+  );
+}
+
+export default App;
+```
+
+Expected behavior:
+
+<img width="600" height="300" alt="image" src="https://github.com/user-attachments/assets/9937a6f0-b44e-4d7e-9cbd-4e8cb5f9de1e" />
+
+Imp: Each component uses the same Context Provider, so they share the same user state. This example does not persist the session across refreshes.
+
+</details>
+
+---
+####  Exercise 3 - Protected Routes
+
+Create a `ProtectedRoute` component that:
+- Checks whether the user is authenticated.
+- Allows authenticated users to access `/dashboard`.
+- Redirects unauthenticated users to `/login`.
+
+<details>
+  <summary> Solution </summary>
+
+Requirement: Only authenticated users can access /dashboard.
+
+We'll use React Router.
+
+Install it if needed:
+```bash
+npm install react-router
+```
+
+**Step 1: Create ProtectedRoute**
+
+File: `src/components/ProtectedRoute.jsx`
+```jsx
+import { Navigate, Outlet } from "react-router";
+import { useAuth } from "../context/AuthContext";
+
+function ProtectedRoute() {
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
+}
+
+export default ProtectedRoute;
+```
+
+**Step 2: Configure routes**
+
+File: `src/App.jsx`
+```jsx
+import {
+  Routes,
+  Route,
+  Navigate,
+} from "react-router";
+
+import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route
+          path="/dashboard"
+          element={<Dashboard />}
+        />
+      </Route>
+
+      <Route
+        path="/"
+        element={<Navigate to="/dashboard" replace />}
+      />
+    </Routes>
+  );
+}
+
+export default App;
+```
+
+**Step 3: Add BrowserRouter in `main.jsx`**
+
+```jsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import { AuthProvider } from "./context/AuthContext";
+import App from "./App";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <BrowserRouter>
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  </BrowserRouter>
+);
+```
+
+How it works:
+- If the user is authenticated, `Outlet` renders Dashboard.
+- If not authenticated, `Navigate` redirects to `/login`.
+- `replace` prevents the protected location from remaining as the current browser history entry.
+
+> `Outlet` renders nested routes, while `Navigate` performs a redirect.
+
+
+
+</details>
+
+---
+####  Exercise 4 - Role-Based Access Control
+
+Create a role-protected route:
+- Admin can access `/admin`.
+- Teacher can access `/teacher`.
+- Student can access `/student`.
+- Unauthenticated users go to `/login`.
+- Authenticated users without the required role go to `/unauthorized`.
+
+<details>
+  <summary> Solution </summary>
+
+**Step 1: Create RoleProtectedRoute**
+
+File: `src/components/RoleProtectedRoute.jsx`
+```jsx
+import { Navigate, Outlet } from "react-router";
+import { useAuth } from "../context/AuthContext";
+
+function RoleProtectedRoute({ allowedRoles }) {
+  const { user, isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!allowedRoles.includes(user.role)) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
+  return <Outlet />;
+}
+
+export default RoleProtectedRoute;
+```
+
+**Step 2: Create role-based pages**
+
+`Admin.jsx`
+```jsx
+function Admin() {
+  return <h2>Welcome to Admin Dashboard</h2>;
+}
+
+export default Admin;
+```
+
+`Teacher.jsx`
+```jsx
+function Teacher() {
+  return <h2>Welcome to Teacher Dashboard</h2>;
+}
+
+export default Teacher;
+```
+
+`Student.jsx`
+```jsx
+function Student() {
+  return <h2>Welcome to Student Dashboard</h2>;
+}
+
+export default Student;
+```
+
+**Step 3: Configure all routes**
+
+File: `src/App.jsx`
+```jsx
+import {
+  Routes,
+  Route,
+  Navigate,
+} from "react-router";
+
+import Login from "./components/Login";
+import Admin from "./components/Admin";
+import Teacher from "./components/Teacher";
+import Student from "./components/Student";
+
+import RoleProtectedRoute from "./components/RoleProtectedRoute";
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+
+      <Route
+        element={<RoleProtectedRoute allowedRoles={["admin"]} />}
+      >
+        <Route path="/admin" element={<Admin />} />
+      </Route>
+
+      <Route
+        element={<RoleProtectedRoute allowedRoles={["teacher"]} />}
+      >
+        <Route path="/teacher" element={<Teacher />} />
+      </Route>
+
+      <Route
+        element={<RoleProtectedRoute allowedRoles={["student"]} />}
+      >
+        <Route path="/student" element={<Student />} />
+      </Route>
+
+      <Route
+        path="/unauthorized"
+        element={<h2>403 - Access Denied</h2>}
+      />
+
+      <Route
+        path="/"
+        element={<Navigate to="/login" replace />}
+      />
+    </Routes>
+  );
+}
+
+export default App;
+```
+
+Expected behavior:
+| Logged-in role | URL	      | Result            |
+|----------------|------------|-------------------|
+| Admin	         | `/admin`	  | Admin Dashboard   |
+| Admin	         | `/teacher`	| Access Denied     |
+| Teacher	       | `/teacher`	| Teacher Dashboard |
+| Student	       | `/student`	| Student Dashboard |
+| Student	       | `/admin`	  | Access Denied     |
+| Not logged in	 | `/admin`	  | Redirect to Login |
+
+> Remember: the backend must also verify these roles on every protected API request.
+
+</details>
+
+---
+####  Exercise 5 - JWT Authentication Integration
+
+Create a React login component that:
+- Sends a POST request to `/api/auth/login`.
+- Sends email and password.
+- Handles loading, success, and error states.
+- Handles the authentication response.
+- Displays the logged-in user's name.
+
+For the cookie-based approach, use `credentials: "include"` and a backend-managed HttpOnly cookie rather than exposing the credential to JavaScript.
+
+<details>
+  <summary> Solution </summary>
+
+File: `src/components/Login.jsx`
+```jsx
+import { useState } from "react";
+
+function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/auth/login",
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+          },
+
+          credentials: "include",
+
+          body: JSON.stringify({
+            email,
+            password,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Login failed"
+        );
+      }
+
+      setUser(data.user);
+      setPassword("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (user) {
+    return (
+      <div>
+        <h2>Welcome, {user.name}!</h2>
+        <p>Email: {user.email}</p>
+        <p>You are logged in.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <h2>Login</h2>
+
+      <form onSubmit={handleSubmit}>
+        <input
+          type="email"
+          placeholder="Enter email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+
+        <br /><br />
+
+        <input
+          type="password"
+          placeholder="Enter password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+
+        <br /><br />
+
+        <button disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
+      </form>
+
+      {error && (
+        <p style={{ color: "red" }}>{error}</p>
+      )}
+    </div>
+  );
+}
+
+export default Login;
+```
+How it works:
+1. User enters email and password.
+2. React sends a POST request.
+3. The backend validates the credentials.
+4. The backend sets an HttpOnly cookie.
+5. React receives the user information.
+6. React displays the user's name.
+
+**Why `credentials: "include"`?** <br/>
+It tells the browser to include eligible cookies in cross-origin requests and accept credentials from the response.
+
+Our Express backend must configure CORS with the exact frontend origin and `credentials: true`, along with suitable cookie and CSRF protections.
+
+Imp: This component demonstrates login only. A complete persistent authentication flow also needs a session-check or `/me` endpoint on page refresh, plus a logout endpoint that clears the cookie.
+
+
+
+
+</details>
+
+---
+####  Exercise 6 - Backend Authentication
+
+Using Node.js and Express, implement:
+1. Signup API.
+2. Password hashing using bcrypt.
+3. Login API.
+4. JWT generation.
+5. Authentication middleware.
+6. Protected /profile API.
+
+<details>
+  <summary> Solution </summary>
+
+Now let's implement the backend authentication logic.
+
+Install packages:
+```bash
+npm install express mongoose bcrypt jsonwebtoken dotenv cors cookie-parser
+```
+
+Suggested backend structure:
+```text
+backend/
+├── models/
+│   └── User.js
+├── middleware/
+│   └── authMiddleware.js
+├── routes/
+│   └── authRoutes.js
+├── .env
+└── server.js
+```
+
+**Step 1: Create User model**
+
+File: `models/User.js`
+```js
+const mongoose = require("mongoose");
+
+const userSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+  },
+
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+  },
+
+  password: {
+    type: String,
+    required: true,
+    select: false,
+  },
+
+  role: {
+    type: String,
+    enum: ["admin", "teacher", "student"],
+    default: "student",
+  },
+});
+
+module.exports = mongoose.model("User", userSchema);
+```
+`select: false` helps prevent the password hash from being included in ordinary Mongoose queries.
+
+
+**Step 2: Configure environment variables**
+
+File: `.env`
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/auth_demo
+JWT_SECRET=replace_with_a_long_random_secret
+FRONTEND_URL=http://localhost:5173
+NODE_ENV=development
+```
+Use a strong random secret and never commit `.env` to Git.
+
+
+**Step 3: Create authentication routes**
+
+File: `routes/authRoutes.js`
+```js
+const express = require("express");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+
+const User = require("../models/User");
+
+const router = express.Router();
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  path: "/",
+  maxAge: 60 * 60 * 1000,
+};
+
+// SIGNUP
+router.post("/signup", async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        message: "All fields are required",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        message: "Password must be at least 8 characters",
+      });
+    }
+
+    const existingUser = await User.findOne({ email });
+
+    if (existingUser) {
+      return res.status(409).json({
+        message: "Email already registered",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    const user = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+    });
+
+    res.status(201).json({
+      message: "Signup successful",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+// LOGIN
+router.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await User.findOne({ email }).select("+password");
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Invalid email or password",
+      });
+    }
+
+    const isValid = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!isValid) {
+      return res.status(401).json({
+        message: "Invalid email or password",
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        userId: user._id.toString(),
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1h",
+      }
+    );
+
+    res.cookie("accessToken", token, cookieOptions);
+
+    res.json({
+      message: "Login successful",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+// LOGOUT
+router.post("/logout", (req, res) => {
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+
+  res.json({
+    message: "Logged out successfully",
+  });
+});
+
+module.exports = router;
+```
+
+**Step 4: Create authentication middleware**
+
+File: `middleware/authMiddleware.js`
+```js
+const jwt = require("jsonwebtoken");
+
+function authenticateToken(req, res, next) {
+  const token = req.cookies.accessToken;
+
+  if (!token) {
+    return res.status(401).json({
+      message: "Please login first",
+    });
+  }
+
+  try {
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    req.user = decoded;
+
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      message: "Invalid or expired token",
+    });
+  }
+}
+
+function authorizeRoles(...roles) {
+  return (req, res, next) => {
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({
+        message: "Access denied",
+      });
+    }
+
+    next();
+  };
+}
+
+module.exports = {
+  authenticateToken,
+  authorizeRoles,
+};
+```
+
+**Step 5: Create the Express server**
+
+File: `server.js`
+```js
+require("dotenv").config();
+
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+const cookieParser = require("cookie-parser");
+
+const authRoutes = require("./routes/authRoutes");
+
+const {
+  authenticateToken,
+  authorizeRoles,
+} = require("./middleware/authMiddleware");
+
+const User = require("./models/User");
+
+const app = express();
+
+app.use(cors({
+  origin: process.env.FRONTEND_URL,
+  credentials: true,
+}));
+
+app.use(express.json());
+app.use(cookieParser());
+
+app.use("/api/auth", authRoutes);
+
+// Get logged-in user
+app.get(
+  "/api/auth/me",
+  authenticateToken,
+  async (req, res) => {
+    const user = await User.findById(req.user.userId);
+
+    if (!user) {
+      return res.status(401).json({
+        message: "User no longer exists",
+      });
+    }
+
+    res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  }
+);
+
+// Protected profile
+app.get(
+  "/api/profile",
+  authenticateToken,
+  async (req, res) => {
+    const user = await User.findById(req.user.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    res.json({
+      message: "Profile accessed successfully",
+      user: {
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  }
+);
+
+// Admin-only route
+app.get(
+  "/api/admin",
+  authenticateToken,
+  authorizeRoles("admin"),
+  (req, res) => {
+    res.json({
+      message: "Welcome Admin!",
+    });
+  }
+);
+
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("MongoDB connected");
+
+    app.listen(process.env.PORT, () => {
+      console.log(
+        `Server running on port ${process.env.PORT}`
+      );
+    });
+  })
+  .catch((error) => {
+    console.error("Database connection failed:", error);
+    process.exit(1);
+  });
+```
+
+Important production considerations:
+- Add CSRF protection for cookie-based authentication, especially if you use cross-site cookies.
+- Validate email format and request size on the backend.
+- Handle duplicate email database errors safely.
+- Add login rate limiting.
+- Use HTTPS in production.
+- Consider refresh sessions, token revocation, and password reset workflows.
+- Validate authorization against current server-side user permissions when needed.
+
+
+</details>
+
+---
+#### Exercise 7 - Predict the Output
+
+What will this component display?
+```js
+function Dashboard() {
+  const [user, setUser] = useState(null);
+
+  return (
+    <div>
+      {user ? (
+        <h2>Welcome {user.name}</h2>
+      ) : (
+        <h2>Please Login</h2>
+      )}
+    </div>
+  );
+}
+```
+Explain why?
+
+<details>
+  <summary> Solution </summary>
+
+<img width="622" height="127" alt="image" src="https://github.com/user-attachments/assets/2938e720-65e6-4211-8679-54e0cb8c613f" />
+
+Why? <br/>
+
+**Step 1**:
+```js
+const [user, setUser] = useState(null);
+```
+Initially, `user` is null.
+
+**Step 2**:
+```js
+user ? <h2>Welcome {user.name}</h2> : <h2>Please Login</h2>
+```
+JavaScript evaluates the ternary condition.
+
+**Step 3**: <br/>
+`null` is a falsy value, so React renders the second branch:
+```js
+<h2>Please Login</h2>
+```
+
+If we later execute:
+```js
+setUser({ name: "Rahul" });
+```
+
+The component re-renders and displays:
+```text
+Welcome Rahul
+```
+</details>
+
+---
+</details>
+<!--------------------------------->
+
+<details>
+  <summary> 15. <b> Quiz: Authentication and Authorization </b> </summary>
+
+<br/>
+
+Q1. What does **authentication** verify?
+- [ ] A. User permissions
+- [x] B. **User identity**
+- [ ] C. Database records
+- [ ] D. API response
+
+> ***Authentication verifies who the user is.***
+
+Q2. What does **authorization** determine?
+- [ ] A. User identity
+- [ ] B. Password hash
+- [x] C. **Access permissions**
+- [ ] D. JWT encoding
+
+> ***Authorization determines what an authenticated user can access.***
+
+Q3. What are the **three parts of JWT**?
+- [x] A. **Header, Payload, Signature**
+- [ ] B. Username, Password, Token
+- [ ] C. Request, Response, Middleware
+- [ ] D. Access, Refresh, Session
+
+> ***A JWT consists of Header, Payload, and Signature.***
+
+Q4. Is a normal signed JWT payload encrypted?
+- [ ] A. Always
+- [x] B. **No, it is generally encoded and signed**
+- [ ] C. Only in React
+- [ ] D. Only in Node.js
+
+> ***A signed JWT is not necessarily encrypted. Do not place secrets in its payload.***
+
+Q5. **Why is bcrypt used?**
+- [ ] A. API routing
+- [x] B. **Password hashing**
+- [ ] C. React navigation
+- [ ] D. Database indexing
+
+> ***Bcrypt hashes passwords so plain-text passwords do not need to be stored.***
+
+Q6. **What does a ProtectedRoute do?**
+- [ ] A. Creates a database
+- [x] B. **Restricts route access**
+- [ ] C. Hashes passwords
+- [ ] D. Generates JWT
+
+> ***It checks authentication before rendering protected route content.***
+
+Q7. What does **HTTP 401** mean?
+- [ ] A. Access denied despite authentication
+- [x] B. **Authentication is missing or invalid**
+- [ ] C. Resource created
+- [ ] D. Server success
+
+> ***401 indicates an authentication problem.***
+
+Q8. What does **HTTP 403** mean?
+- [ ] A. Invalid JSON
+- [ ] B. Server error
+- [x] C. **Authenticated user lacks permission**
+- [ ] D. Successful login
+
+> ***403 means the user is forbidden from accessing the resource.***
+
+Q9. **Where should backend JWT signing secrets be stored**?
+- [ ] A. React component
+- [ ] B. Local Storage
+- [x] C. **Server-side environment/configuration**
+- [ ] D. HTML file
+
+> ***Signing secrets must remain on the server.***
+
+Q10. **Is React route protection enough to secure an API**?
+- [ ] A. Yes
+- [x] B. **No, backend authorization is also required**
+- [ ] C. Only for Admin
+- [ ] D. Only with Context
+
+> ***Users can bypass frontend controls and call APIs directly. The backend must enforce security.***
+
+
+**Quick Recap**
+
+| Concept	        | Key point                           |
+|-----------------|-------------------------------------|
+| Authentication	| Verifies identity                   |
+| Authorization	  | Checks permissions                  |
+| JWT	            | Header + Payload + Signature        |
+| bcrypt	        | Password hashing                    |
+| AuthContext	    | Shares login state                  |
+| ProtectedRoute	| Restricts route access              |
+| RBAC	          | Role-based permissions              |
+| 401	            | Authentication failure              |
+| 403	            | Permission denied                   |
+| HttpOnly cookie	| Not readable by frontend JavaScript |
+| Middleware	    | Checks requests on the backend      |
+
+
+</details>
+<!------------------------>
+
+
+---
+
+
